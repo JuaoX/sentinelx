@@ -4,8 +4,11 @@ import {
   ArrowUpRight,
   BellRing,
   Check,
+  CheckCircle2,
   ChevronDown,
   CircleAlert,
+  CirclePause,
+  Clock3,
   Eye,
   Globe,
   History,
@@ -24,10 +27,16 @@ import { CornerAccents, Crosshair, SectionLabel } from "@/client/components/fram
 import { GithubIcon } from "@/client/components/icons/github-icon";
 import { CountUp, Reveal } from "@/client/components/motion";
 import { PublicLayout } from "@/client/components/public-layout";
+import { StatusBadge } from "@/client/components/status-badge";
 import { Alert, AlertDescription, AlertTitle } from "@/client/components/ui/alert";
 import { Badge } from "@/client/components/ui/badge";
 import { Button } from "@/client/components/ui/button";
 import { useMe } from "@/client/features/auth/queries";
+import {
+  DEMO_MONITORS,
+  DEMO_REFERENCE_LABEL,
+  type DemoMonitor,
+} from "@/client/features/demo/demo-data";
 import { cn } from "@/client/lib/utils";
 
 interface Feature {
@@ -397,12 +406,9 @@ function Hero({
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
         <div className="bg-dot-grid absolute inset-0 opacity-70" />
         <div className="hero-glow absolute top-[18%] left-1/2 h-[420px] w-[720px] max-w-[130vw] -translate-x-1/2 -translate-y-1/2 blur-2xl" />
-        <div className="bg-border absolute top-24 right-0 left-0 hidden h-px lg:block" />
         <div className="bg-border absolute right-0 bottom-24 left-0 hidden h-px lg:block" />
         <div className="bg-border absolute top-0 bottom-0 left-8 hidden w-px lg:block" />
         <div className="bg-border absolute top-0 right-8 bottom-0 hidden w-px lg:block" />
-        <Crosshair className="top-24 left-8 hidden -translate-x-1/2 -translate-y-1/2 lg:block" />
-        <Crosshair className="top-24 right-8 hidden translate-x-1/2 -translate-y-1/2 lg:block" />
         <Crosshair className="bottom-24 left-8 hidden -translate-x-1/2 translate-y-1/2 lg:block" />
         <Crosshair className="right-8 bottom-24 hidden translate-x-1/2 translate-y-1/2 lg:block" />
         <div className="border-border/70 absolute top-1/2 -left-48 hidden size-[520px] -translate-y-1/2 rounded-full border lg:block">
@@ -497,7 +503,7 @@ function Hero({
               <LoginCta className="w-full sm:w-auto" />
             )}
             <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
-              <Link to="/demo">
+              <Link to="/#demonstracao">
                 <Eye aria-hidden="true" />
                 Ver demonstração
               </Link>
@@ -851,9 +857,118 @@ function HowItWorksSection() {
   );
 }
 
-function DemoSection() {
+function DemoMonitorCard({ monitor }: { monitor: DemoMonitor }) {
   return (
-    <section className="py-20 md:py-28">
+    <article className="bg-card/70 relative flex h-full flex-col border p-5 sm:p-6">
+      <CornerAccents />
+      <div className="flex items-center justify-between gap-2">
+        <StatusBadge status={monitor.status} />
+        <Badge variant="muted">Exemplo</Badge>
+      </div>
+
+      <div className="mt-4">
+        <h3 className="text-base font-semibold tracking-tight sm:text-lg">{monitor.name}</h3>
+        <p className="text-muted-foreground mt-1 flex items-center gap-1.5 font-mono text-xs">
+          <Globe className="size-3.5 shrink-0" aria-hidden="true" />
+          <span className="truncate">{monitor.host}</span>
+        </p>
+      </div>
+
+      <dl className="mt-4 grid grid-cols-2 gap-px border bg-border">
+        <div className="bg-background/80 px-3.5 py-3">
+          <dt className="text-muted-foreground font-mono text-[0.625rem] leading-snug tracking-wider uppercase">
+            Disponibilidade 24 h
+          </dt>
+          <dd className="mt-1 font-mono text-lg font-bold tabular-nums">
+            {monitor.availability24h}
+          </dd>
+        </div>
+        <div className="bg-background/80 px-3.5 py-3">
+          <dt className="text-muted-foreground font-mono text-[0.625rem] leading-snug tracking-wider uppercase">
+            Tempo médio de resposta
+          </dt>
+          <dd className="mt-1 font-mono text-lg font-bold tabular-nums">{monitor.avgResponse}</dd>
+        </div>
+      </dl>
+
+      {monitor.openIncidentSummary ? (
+        <div className="mt-4 flex items-start gap-3 border border-red-300 bg-red-50 px-3.5 py-3 text-xs text-red-950 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-100">
+          <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <div className="space-y-0.5">
+            <p className="leading-snug font-semibold">Incidente aberto há 18 min</p>
+            <p className="text-current/85 leading-relaxed">{monitor.openIncidentSummary}</p>
+          </div>
+        </div>
+      ) : null}
+
+      {monitor.pausedNote ? (
+        <div className="mt-4 flex items-start gap-3 border border-amber-300 bg-amber-50 px-3.5 py-3 text-xs text-amber-950 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-100">
+          <CirclePause className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <div className="space-y-0.5">
+            <p className="leading-snug font-semibold">Monitoramento pausado</p>
+            <p className="text-current/85 leading-relaxed">{monitor.pausedNote}</p>
+          </div>
+        </div>
+      ) : null}
+
+      <div className="mt-4">
+        <h4 className="text-muted-foreground font-mono text-[0.625rem] font-bold tracking-[0.14em] uppercase">
+          Incidentes recentes (exemplo)
+        </h4>
+        <ul className="mt-2 space-y-2">
+          {monitor.recentIncidents.map((incident) => {
+            const isOpen = incident.status === "open";
+            return (
+              <li key={incident.id} className="bg-background/60 border-border border px-3 py-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                  <p className="text-xs font-semibold sm:text-sm">{incident.title}</p>
+                  <span
+                    className={cn(
+                      "font-mono inline-flex items-center gap-1 border px-2 py-0.5 text-[0.5625rem] font-bold tracking-wider uppercase",
+                      isOpen
+                        ? "border-red-300 bg-red-50 text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200"
+                        : "border-lime-300 bg-lime-50 text-lime-800 dark:border-primary/30 dark:bg-primary/10 dark:text-primary",
+                    )}
+                  >
+                    {isOpen ? (
+                      <CircleAlert className="size-3" aria-hidden="true" />
+                    ) : (
+                      <CheckCircle2 className="size-3" aria-hidden="true" />
+                    )}
+                    {isOpen ? "Aberto" : "Resolvido"}
+                  </span>
+                </div>
+                <p className="text-muted-foreground mt-1 font-mono text-[0.625rem] tracking-wider uppercase">
+                  {incident.whenLabel} · duração: {incident.durationLabel}
+                </p>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      <p className="text-muted-foreground mt-auto flex items-center gap-1.5 pt-4 font-mono text-[0.625rem] tracking-wider uppercase">
+        <Clock3 className="size-3.5 shrink-0" aria-hidden="true" />
+        Última verificação de exemplo: {monitor.lastCheckLabel}
+      </p>
+    </article>
+  );
+}
+
+function DemoSection({ user }: { user: { login: string } | null }) {
+  const upCount = DEMO_MONITORS.filter((monitor) => monitor.status === "up").length;
+  const downCount = DEMO_MONITORS.filter((monitor) => monitor.status === "down").length;
+  const pausedCount = DEMO_MONITORS.filter((monitor) => monitor.status === "paused").length;
+
+  const summary = [
+    { label: "Monitores de exemplo", value: DEMO_MONITORS.length },
+    { label: "No ar", value: upCount },
+    { label: "Fora do ar", value: downCount },
+    { label: "Pausados", value: pausedCount },
+  ];
+
+  return (
+    <section id="demonstracao" className="scroll-mt-24 py-20 md:py-28">
       <div className="shell">
         <Reveal>
           <div className="border-border bg-card relative overflow-hidden border p-6 sm:p-10 lg:p-14">
@@ -866,104 +981,85 @@ function DemoSection() {
               aria-hidden="true"
               className="hero-glow pointer-events-none absolute -top-24 -right-16 size-80"
             />
-            <div className="relative grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-              <div className="max-w-2xl">
-                <Badge variant="outline" className="bg-background/60">
-                  <Eye aria-hidden="true" />
-                  Demonstração
-                </Badge>
-                <h2 className="font-heading mt-5 text-3xl leading-[1.02] font-medium tracking-[-0.035em] text-balance sm:text-4xl lg:text-5xl">
-                  Veja o painel por dentro, <span className="text-primary">sem criar conta</span>
-                </h2>
-                <p className="text-muted-foreground mt-4 text-base leading-relaxed">
-                  Um cenário de exemplo com três monitores: um no ar, um fora do ar com incidente
-                  aberto e um pausado. Os dados são fictícios, somente leitura e claramente
-                  identificados como exemplo.
-                </p>
-                <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                  <Button asChild size="lg">
-                    <Link to="/demo">
-                      Explorar demonstração
-                      <ArrowRight aria-hidden="true" />
-                    </Link>
-                  </Button>
-                  <Button asChild size="lg" variant="outline">
+
+            <div className="relative">
+              <div className="flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
+                <div className="max-w-2xl">
+                  <Badge variant="outline" className="bg-background/60">
+                    <Eye aria-hidden="true" />
+                    Demonstração
+                  </Badge>
+                  <h2 className="font-heading mt-5 text-3xl leading-[1.02] font-medium tracking-[-0.035em] text-balance sm:text-4xl lg:text-5xl">
+                    Veja o painel por dentro, <span className="text-primary">sem criar conta</span>
+                  </h2>
+                  <p className="text-muted-foreground mt-4 text-base leading-relaxed">
+                    Um cenário de exemplo com três monitores: um no ar, um fora do ar com incidente
+                    aberto e um pausado. Os dados são fictícios, somente leitura e claramente
+                    identificados como exemplo.
+                  </p>
+                </div>
+
+                <div className="flex flex-col gap-3 sm:flex-row lg:shrink-0">
+                  {user ? (
+                    <Button asChild size="lg" className="w-full sm:w-auto">
+                      <Link to="/app">
+                        Abrir painel
+                        <ArrowRight aria-hidden="true" />
+                      </Link>
+                    </Button>
+                  ) : (
+                    <LoginCta className="w-full sm:w-auto" />
+                  )}
+                  <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
                     <Link to="/#como-funciona">
                       Ver como funciona
                       <ArrowUpRight aria-hidden="true" />
                     </Link>
                   </Button>
                 </div>
-                <p className="mt-5">
-                  <Link
-                    to="/status/m7aadnk7zhvs"
-                    className="text-muted-foreground hover:text-foreground focus-visible:ring-ring inline-flex items-center gap-1.5 font-mono text-[0.6875rem] font-bold tracking-[0.12em] uppercase underline underline-offset-4 transition-colors focus-visible:ring-2 focus-visible:outline-none"
-                  >
-                    Ver página pública real
-                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
-                  </Link>
-                </p>
               </div>
 
-              <div
-                aria-hidden="true"
-                className="dark border-border bg-background text-foreground relative border p-2 shadow-xl shadow-black/15"
-              >
-                <CornerAccents />
-                <div className="border-border flex items-center justify-between border-b px-3 py-2">
-                  <span className="text-muted-foreground font-mono text-[0.625rem] tracking-[0.16em] uppercase">
-                    /demo: somente leitura
-                  </span>
-                  <span className="bg-primary/15 text-primary border-primary/30 border px-1.5 py-0.5 font-mono text-[0.5625rem] font-bold tracking-widest uppercase">
-                    exemplo
-                  </span>
-                </div>
-                <div className="space-y-2 p-3">
-                  {MOCK_MONITORS.map((monitor) => {
-                    const tone =
-                      monitor.status === "No ar"
-                        ? "border-primary/30 bg-primary/10 text-primary"
-                        : monitor.status === "Fora do ar"
-                          ? "border-red-500/40 bg-red-500/10 text-red-300"
-                          : "border-white/15 bg-white/5 text-zinc-400";
-                    return (
-                      <div
-                        key={monitor.name}
-                        className="border-border bg-card/60 flex items-center justify-between gap-3 border px-3 py-2.5"
-                      >
-                        <div className="min-w-0">
-                          <p className="truncate text-xs font-semibold">{monitor.name}</p>
-                          <p className="text-muted-foreground truncate font-mono text-[0.625rem]">
-                            {monitor.host}
-                          </p>
-                        </div>
-                        <span
-                          className={cn(
-                            "border px-1.5 py-0.5 font-mono text-[0.5625rem] font-bold tracking-wider uppercase",
-                            tone,
-                          )}
-                        >
-                          {monitor.status}
-                        </span>
-                      </div>
-                    );
-                  })}
-                  <div className="border-border grid grid-cols-3 gap-2 border p-3">
-                    {[
-                      { label: "No ar", value: "1" },
-                      { label: "Fora do ar", value: "1" },
-                      { label: "Pausados", value: "1" },
-                    ].map((stat) => (
-                      <div key={stat.label}>
-                        <p className="text-muted-foreground font-mono text-[0.5625rem] tracking-wider uppercase">
-                          {stat.label}
-                        </p>
-                        <p className="font-mono text-lg font-bold tabular-nums">{stat.value}</p>
-                      </div>
-                    ))}
-                  </div>
+              <div className="mt-7 flex items-start gap-3 border border-sky-300 bg-sky-50 px-4 py-3.5 text-sm text-sky-950 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-100">
+                <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                <div className="space-y-0.5">
+                  <p className="leading-snug font-semibold">Dados de exemplo (somente leitura)</p>
+                  <p className="text-current/85 text-sm leading-relaxed">
+                    Dados fictícios, congelados em {DEMO_REFERENCE_LABEL}. Nada aqui é criado,
+                    alterado ou enviado aos nossos servidores, e nenhuma conta é necessária.
+                  </p>
                 </div>
               </div>
+
+              <dl className="mt-6 grid grid-cols-2 gap-px border bg-border lg:grid-cols-4">
+                {summary.map((item) => (
+                  <div key={item.label} className="bg-card px-4 py-4 sm:px-5">
+                    <dt className="text-muted-foreground font-mono text-[0.625rem] font-bold tracking-[0.14em] uppercase">
+                      {item.label}
+                    </dt>
+                    <dd className="mt-1.5 font-mono text-2xl font-bold tabular-nums">
+                      {item.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+
+              <ul className="mt-4 grid gap-4 lg:grid-cols-3">
+                {DEMO_MONITORS.map((monitor) => (
+                  <li key={monitor.id} className="h-full">
+                    <DemoMonitorCard monitor={monitor} />
+                  </li>
+                ))}
+              </ul>
+
+              <p className="mt-6">
+                <Link
+                  to="/status/m7aadnk7zhvs"
+                  className="text-muted-foreground hover:text-foreground focus-visible:ring-ring inline-flex items-center gap-1.5 font-mono text-[0.6875rem] font-bold tracking-[0.12em] uppercase underline underline-offset-4 transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                >
+                  Ver página pública real
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                </Link>
+              </p>
             </div>
           </div>
         </Reveal>
@@ -989,11 +1085,7 @@ function FaqSection() {
         <Reveal delay={0.1}>
           <div className="border-border border-t">
             {FAQ_ITEMS.map((item, index) => (
-              <details
-                key={item.question}
-                className="group border-border border-b"
-                open={index === 0}
-              >
+              <details key={item.question} className="group border-border border-b">
                 <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-5 text-left text-sm font-semibold select-none sm:text-base [&::-webkit-details-marker]:hidden">
                   <span className="flex items-start gap-4">
                     <span className="text-primary font-mono text-[0.6875rem] font-bold tracking-widest">
@@ -1075,7 +1167,7 @@ function FinalCta({ user }: { user: { login: string } | null }) {
                   variant="outline"
                   className="border-primary-foreground/40 text-primary-foreground hover:border-primary-foreground/70 hover:bg-primary-foreground/10 w-full sm:w-auto"
                 >
-                  <Link to="/demo">
+                  <Link to="/#demonstracao">
                     <Eye aria-hidden="true" />
                     Ver demonstração
                   </Link>
@@ -1123,7 +1215,7 @@ export function LandingPage() {
       <HowItWorksSection />
       <FeaturesSection />
       <StatsSection />
-      <DemoSection />
+      <DemoSection user={user} />
       <FaqSection />
       <FinalCta user={user} />
     </PublicLayout>

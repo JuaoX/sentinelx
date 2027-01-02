@@ -124,6 +124,14 @@ describe("DashboardPage", () => {
     ).toBeInTheDocument();
 
     expect(screen.getByText("4 de 5 monitores")).toBeInTheDocument();
+    const titleRow = screen.getByRole("heading", {
+      level: 1,
+      name: "Seus monitores",
+    }).parentElement;
+    if (!titleRow) {
+      throw new Error("Linha do título não encontrada");
+    }
+    expect(within(titleRow).getByText("4 de 5 monitores")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Menu da conta de maria" })).toBeInTheDocument();
     expect(screen.getAllByRole("listitem").length).toBeGreaterThanOrEqual(4);
 
@@ -219,7 +227,7 @@ describe("DashboardPage", () => {
     expect(screen.getByText("0 de 5 monitores")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Ver demonstração/i })).toHaveAttribute(
       "href",
-      "/demo",
+      "/#demonstracao",
     );
     expect(screen.getByRole("link", { name: "Criar primeiro monitor" })).toHaveAttribute(
       "href",
@@ -309,6 +317,24 @@ describe("DashboardPage", () => {
     });
     expect(await screen.findByText("Sua sessão expirou")).toBeInTheDocument();
     expect(meCalls).toBeGreaterThanOrEqual(2);
+  });
+
+  it("leva da logo para a landing e mantém só o copyright no rodapé do painel", async () => {
+    mockApi({
+      "GET /api/auth/me": () => jsonResponse({ user: TEST_USER }),
+      "GET /api/monitors": () => jsonResponse(EMPTY_MONITORS),
+    });
+    renderApp(["/app"]);
+
+    await screen.findByText("Nenhum monitor por aqui ainda");
+    expect(screen.getByRole("link", { name: "SentinelX: página inicial" })).toHaveAttribute(
+      "href",
+      "/",
+    );
+    const footer = screen.getByRole("contentinfo");
+    expect(within(footer).getByText("©2026 SentinelX")).toBeInTheDocument();
+    expect(within(footer).queryByText(/Projeto de portfólio/i)).not.toBeInTheDocument();
+    expect(within(footer).queryByRole("link", { name: "Página inicial" })).not.toBeInTheDocument();
   });
 
   it("sai da conta pelo menu, envia CSRF e limpa o cache privado", async () => {

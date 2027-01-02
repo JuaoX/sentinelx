@@ -4,8 +4,6 @@ import { AppShell } from "@/client/features/app/app-shell";
 import { DashboardPage } from "@/client/features/app/dashboard-page";
 import { RootLayout } from "@/client/features/app/root-layout";
 import { ProtectedRoute } from "@/client/features/auth/protected-route";
-import { DemoMonitorDetailPage } from "@/client/features/demo/demo-monitor-detail-page";
-import { DemoPage } from "@/client/features/demo/demo-page";
 import { LandingPage } from "@/client/features/landing/landing-page";
 import { MonitorCreatePage } from "@/client/features/monitors/monitor-create-page";
 import { MonitorDetailPage } from "@/client/features/monitors/monitor-detail-page";
@@ -18,8 +16,6 @@ export const routes: RouteObject[] = [
     element: <RootLayout />,
     children: [
       { path: "/", element: <LandingPage /> },
-      { path: "/demo", element: <DemoPage /> },
-      { path: "/demo/monitors/:demoId", element: <DemoMonitorDetailPage /> },
       { path: "/status/:slug", element: <PublicStatusPage /> },
       {
         path: "/app",

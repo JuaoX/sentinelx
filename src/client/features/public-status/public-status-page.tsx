@@ -1,4 +1,4 @@
-import { ArrowLeft, SearchX } from "lucide-react";
+import { SearchX } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import { toast } from "sonner";
@@ -8,12 +8,6 @@ import { CornerAccents, SectionLabel } from "@/client/components/frame";
 import { PublicLayout } from "@/client/components/public-layout";
 import { Button } from "@/client/components/ui/button";
 import { Skeleton } from "@/client/components/ui/skeleton";
-import {
-  DEMO_REFERENCE_LABEL,
-  DEMO_REFERENCE_TIME,
-  findDemoMonitorBySlug,
-  demoPublicStatus,
-} from "@/client/features/demo/demo-data";
 import { PublicStatusView } from "@/client/features/public-status/public-status-view";
 import { usePublicStatus } from "@/client/features/public-status/queries";
 import { ApiRequestError } from "@/client/lib/api";
@@ -28,23 +22,12 @@ function PublicPageBackground() {
   );
 }
 
-function PublicPageFrame({ children, backLink }: { children: ReactNode; backLink?: boolean }) {
+function PublicPageFrame({ children }: { children: ReactNode }) {
   return (
     <PublicLayout variant="static">
       <div className="relative overflow-hidden">
         <PublicPageBackground />
-        <div className="shell py-10 sm:py-14">
-          {backLink ? (
-            <Link
-              to="/demo"
-              className="text-muted-foreground hover:text-foreground mb-8 inline-flex min-h-11 items-center gap-2 font-mono text-[0.6875rem] font-bold tracking-[0.14em] uppercase transition-colors"
-            >
-              <ArrowLeft className="size-4" aria-hidden="true" />
-              Voltar para a demonstração
-            </Link>
-          ) : null}
-          {children}
-        </div>
+        <div className="shell py-10 sm:py-14">{children}</div>
       </div>
     </PublicLayout>
   );
@@ -96,35 +79,13 @@ function PublicStatusNotFound() {
                 <Link to="/">Voltar para o início</Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
-                <Link to="/demo">Ver demonstração</Link>
+                <Link to="/#demonstracao">Ver demonstração</Link>
               </Button>
             </div>
           </div>
         </div>
       </div>
     </PublicLayout>
-  );
-}
-
-/** Slugs `demo-*` são sempre estáticos: nunca chamam a API pública. */
-function DemoPublicStatusContent({ slug }: { slug: string }) {
-  const [range, setRange] = useState<MonitorRange>("24h");
-  const monitor = findDemoMonitorBySlug(slug);
-
-  if (!monitor) {
-    return <PublicStatusNotFound />;
-  }
-
-  return (
-    <PublicPageFrame backLink>
-      <PublicStatusView
-        data={demoPublicStatus(monitor, range)}
-        range={range}
-        onRangeChange={setRange}
-        demo={{ monitorId: monitor.id, referenceLabel: DEMO_REFERENCE_LABEL }}
-        now={DEMO_REFERENCE_TIME}
-      />
-    </PublicPageFrame>
   );
 }
 
@@ -188,10 +149,6 @@ function RealPublicStatusContent({ slug }: { slug: string }) {
 
 export function PublicStatusPage() {
   const { slug = "" } = useParams();
-
-  if (slug.startsWith("demo-")) {
-    return <DemoPublicStatusContent slug={slug} />;
-  }
 
   return <RealPublicStatusContent slug={slug} />;
 }

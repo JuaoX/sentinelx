@@ -1,6 +1,6 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import type {
   IncidentDto,
@@ -9,14 +9,7 @@ import type {
   PublicStatusResponse,
 } from "@/shared/types";
 
-import {
-  apiError,
-  createFetchMock,
-  findRequest,
-  jsonResponse,
-  mockApi,
-  renderApp,
-} from "./test-utils";
+import { apiError, findRequest, jsonResponse, mockApi, renderApp } from "./test-utils";
 
 const SLUG = "abc123def456";
 
@@ -255,7 +248,10 @@ describe("PublicStatusPage (/status/:slug)", () => {
       await screen.findByRole("heading", { level: 1, name: "Status não encontrado" }),
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Voltar para o início" })).toHaveAttribute("href", "/");
-    expect(screen.getByRole("link", { name: "Ver demonstração" })).toHaveAttribute("href", "/demo");
+    expect(screen.getByRole("link", { name: "Ver demonstração" })).toHaveAttribute(
+      "href",
+      "/#demonstracao",
+    );
   });
 
   it("mostra erro com tentar novamente e recupera", async () => {
@@ -282,74 +278,5 @@ describe("PublicStatusPage (/status/:slug)", () => {
     await user.click(screen.getByRole("button", { name: "Tentar novamente" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Meu site" })).toBeInTheDocument();
     expect(calls).toBe(2);
-  });
-});
-
-describe("DemoPublicStatusPage (/status/demo-*)", () => {
-  it("renderiza a loja de exemplo com dados estáticos, sem nenhuma chamada à API", async () => {
-    const fetchMock = createFetchMock(() => {
-      throw new Error("A página pública de exemplo não pode chamar a API");
-    });
-    vi.stubGlobal("fetch", fetchMock);
-    const user = userEvent.setup();
-    renderApp(["/status/demo-loja-online"]);
-
-    expect(
-      await screen.findByRole("heading", { level: 1, name: "Loja online" }),
-    ).toBeInTheDocument();
-    const notice = screen.getByText("Dados de exemplo (somente leitura)").closest('[role="alert"]');
-    expect(notice).toHaveTextContent("congelados em 30 de dezembro de 2026, 11h32");
-    expect(screen.getByText("Exemplo")).toBeInTheDocument();
-    expect(screen.getByText("loja.exemplo.com.br")).toBeInTheDocument();
-    expect(screen.getByText("Fora do ar", { selector: "span[data-status='down']" })).toBeVisible();
-    expect(screen.getByText("Incidente aberto há 18 min")).toBeInTheDocument();
-    expect(screen.getByText("96,4%")).toBeInTheDocument();
-    expect(screen.getByText("99,2%")).toBeInTheDocument();
-    expect(screen.getByText("99,8%")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Voltar para a demonstração" })).toHaveAttribute(
-      "href",
-      "/demo",
-    );
-    expect(screen.getByRole("link", { name: "Ver no painel de exemplo" })).toHaveAttribute(
-      "href",
-      "/demo/monitors/loja-online",
-    );
-    expect(screen.getByText("Em aberto")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Atualizar" })).not.toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: "7 dias" }));
-    expect(
-      await screen.findByText(/Tempo médio de resposta nos últimos 7 dias/),
-    ).toBeInTheDocument();
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
-
-  it("mostra o monitor pausado de exemplo com aviso e sem incidente aberto", async () => {
-    const fetchMock = createFetchMock(() => {
-      throw new Error("A página pública de exemplo não pode chamar a API");
-    });
-    vi.stubGlobal("fetch", fetchMock);
-    renderApp(["/status/demo-blog"]);
-
-    expect(await screen.findByRole("heading", { level: 1, name: "Blog" })).toBeInTheDocument();
-    expect(screen.getByText("Pausado", { selector: "span[data-status='paused']" })).toBeVisible();
-    expect(screen.getByText("Monitor pausado")).toBeInTheDocument();
-    expect(screen.getByText(/o tempo de pausa não conta na disponibilidade/i)).toBeInTheDocument();
-    expect(screen.queryByText(/Incidente aberto há/)).not.toBeInTheDocument();
-    expect(screen.getByText("100%")).toBeInTheDocument();
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
-
-  it("mostra status não encontrado para slug demo-* desconhecido sem chamar a API", async () => {
-    const fetchMock = createFetchMock(() => {
-      throw new Error("A página pública de exemplo não pode chamar a API");
-    });
-    vi.stubGlobal("fetch", fetchMock);
-    renderApp(["/status/demo-nao-existe"]);
-
-    expect(
-      await screen.findByRole("heading", { level: 1, name: "Status não encontrado" }),
-    ).toBeInTheDocument();
-    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

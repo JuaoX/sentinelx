@@ -12,7 +12,7 @@ import { cn } from "@/client/lib/utils";
 export interface PublicLayoutProps {
   /**
    * `auth`: consulta `/api/auth/me` para alternar entre "Entrar" e "Abrir painel" (landing).
-   * `static`: nunca chama a API (demo, status público e 404).
+   * `static`: nunca chama a API (status público e 404).
    */
   variant?: "auth" | "static";
   children: ReactNode;
@@ -22,7 +22,7 @@ const NAV_ITEMS = [
   { label: "Como funciona", to: "/#como-funciona" },
   { label: "Recursos", to: "/#recursos" },
   { label: "Telemetria", to: "/#telemetria" },
-  { label: "Demonstração", to: "/demo" },
+  { label: "Demonstração", to: "/#demonstracao" },
 ] as const;
 
 function LoginLink() {
@@ -79,14 +79,7 @@ function PublicHeader({ variant }: { variant: "auth" | "static" }) {
             <NavLink
               key={item.to}
               to={item.to}
-              className={({ isActive }) =>
-                cn(
-                  "font-mono rounded-none px-3 py-2 text-[0.6875rem] font-bold tracking-[0.12em] uppercase transition-colors",
-                  isActive && item.to === "/demo"
-                    ? "text-primary"
-                    : "text-muted-foreground hover:text-foreground",
-                )
-              }
+              className="text-muted-foreground hover:text-foreground font-mono rounded-none px-3 py-2 text-[0.6875rem] font-bold tracking-[0.12em] uppercase transition-colors"
             >
               {item.label}
             </NavLink>
@@ -174,8 +167,6 @@ function FooterLink({ to, children }: { to: string; children: ReactNode }) {
 }
 
 function PublicFooter() {
-  const bars = Array.from({ length: 28 }, (_, index) => index < 11);
-
   return (
     <footer className="bg-background relative overflow-hidden border-t">
       <div className="shell grid gap-12 pt-16 pb-10 lg:grid-cols-12 lg:gap-8">
@@ -212,7 +203,7 @@ function PublicFooter() {
                 <FooterLink to="/#telemetria">Telemetria</FooterLink>
               </li>
               <li>
-                <FooterLink to="/demo">Demonstração</FooterLink>
+                <FooterLink to="/#demonstracao">Demonstração</FooterLink>
               </li>
               <li>
                 <FooterLink to="/#perguntas">Perguntas frequentes</FooterLink>
@@ -250,30 +241,9 @@ function PublicFooter() {
         </div>
       </div>
 
-      <div className="border-border border-y">
-        <div className="bg-dot-grid">
-          <div className="shell flex flex-col items-start justify-between gap-4 py-5 sm:flex-row sm:items-center">
-            <div className="flex items-center gap-3">
-              <span
-                aria-hidden="true"
-                className="bg-primary animate-blink size-2 motion-reduce:animate-none"
-              />
-              <span className="font-mono text-[0.6875rem] font-bold tracking-[0.14em] uppercase">
-                Operação contínua · verificação a cada 5 min
-              </span>
-            </div>
-            <div className="hidden items-center gap-[3px] lg:flex" aria-hidden="true">
-              {bars.map((active, index) => (
-                <span
-                  key={index}
-                  className={cn("h-3.5 w-1", active ? "bg-primary" : "bg-foreground/15")}
-                />
-              ))}
-            </div>
-            <span className="text-primary font-mono text-[0.6875rem] font-bold tracking-[0.14em]">
-              [ SENTINELX ]
-            </span>
-          </div>
+      <div className="border-t">
+        <div className="shell py-6 text-center">
+          <p className="text-muted-foreground text-xs">©2026 SentinelX</p>
         </div>
       </div>
     </footer>

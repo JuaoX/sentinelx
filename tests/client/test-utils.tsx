@@ -84,7 +84,7 @@ export function createFetchMock(handler: FetchHandler): FetchMock {
 /**
  * Substitui `fetch` por um roteador simples por `MÉTODO /caminho`.
  * Qualquer requisição não mapeada falha o teste, o que garante que o cliente
- * não chame endpoints inesperados (ex.: a demo não pode chamar a API).
+ * não chame endpoints inesperados.
  */
 export function mockApi(handlers: Record<string, FetchHandler>) {
   const fetchMock = createFetchMock((request) => {

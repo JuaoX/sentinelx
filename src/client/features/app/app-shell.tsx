@@ -1,5 +1,5 @@
 import { ChevronDown, LoaderCircle, LogOut } from "lucide-react";
-import { Link, Outlet, useNavigate, useOutletContext } from "react-router";
+import { Outlet, useNavigate, useOutletContext } from "react-router";
 import { toast } from "sonner";
 
 import { Logo } from "@/client/components/logo";
@@ -95,7 +95,7 @@ export function AppShell() {
       <header className="border-border bg-background/85 sticky top-0 z-40 border-b backdrop-blur-xl">
         <div className="shell flex h-16 items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <Logo to="/app" />
+            <Logo to="/" />
             <span className="bg-border hidden h-4 w-px sm:block" aria-hidden="true" />
             <span className="text-muted-foreground hidden font-mono text-[0.6875rem] font-bold tracking-[0.14em] uppercase sm:inline">
               Painel
@@ -114,15 +114,9 @@ export function AppShell() {
       </main>
 
       <footer className="border-t">
-        <div className="shell text-muted-foreground flex flex-col gap-1 py-5 font-mono text-[0.625rem] tracking-wider uppercase sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 SentinelX · Projeto de portfólio</p>
-          <p>
-            <Link
-              to="/"
-              className="hover:text-foreground rounded-md transition-colors hover:underline"
-            >
-              Página inicial
-            </Link>
+        <div className="shell py-5 text-center">
+          <p className="text-muted-foreground font-mono text-[0.625rem] tracking-wider">
+            ©2026 SentinelX
           </p>
         </div>
       </footer>

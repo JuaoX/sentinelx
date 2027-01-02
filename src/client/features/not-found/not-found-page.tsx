@@ -39,7 +39,7 @@ export function NotFoundPage() {
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
-                <Link to="/demo">
+                <Link to="/#demonstracao">
                   <Eye aria-hidden="true" />
                   Ver demonstração
                 </Link>

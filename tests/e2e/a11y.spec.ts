@@ -3,9 +3,6 @@ import { expect, test } from "@playwright/test";
 
 const PAGES = [
   { name: "landing", path: "/" },
-  { name: "demonstração", path: "/demo" },
-  { name: "detalhe de exemplo", path: "/demo/monitors/loja-online" },
-  { name: "página pública de exemplo", path: "/status/demo-loja-online" },
   { name: "página 404", path: "/rota-inexistente" },
 ] as const;
 
@@ -43,7 +40,38 @@ test.describe("Acessibilidade (WCAG 2.2 AA)", () => {
 
   test("seletor de período e tabela do gráfico funcionam pelo teclado", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/status/demo-loja-online");
+    await page.route("**/api/public/status/abc123def456*", async (route) => {
+      const range = new URL(route.request().url()).searchParams.get("range") ?? "24h";
+      const points =
+        range === "24h"
+          ? [
+              { at: Date.now() - 30 * 60 * 1000, avgResponseTimeMs: 182 },
+              { at: Date.now(), avgResponseTimeMs: 190 },
+            ]
+          : Array.from({ length: 7 }, (_, index) => ({
+              at: Date.now() - (6 - index) * 86_400_000,
+              avgResponseTimeMs: 200 + index * 5,
+            }));
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          monitor: {
+            name: "Meu site",
+            hostname: "www.exemplo.com.br",
+            status: "up",
+            isPaused: false,
+            lastCheckedAt: Date.now() - 120_000,
+            availability: { day: 0.997, week: 0.995, month: 0.99 },
+            openIncident: null,
+          },
+          series: { range, points },
+          incidents: [],
+        }),
+      });
+    });
+
+    await page.goto("/status/abc123def456");
 
     const weekButton = page.getByRole("button", { name: "7 dias" });
     await weekButton.focus();

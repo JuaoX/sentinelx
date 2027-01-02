@@ -23,13 +23,27 @@ describe("NotFoundPage", () => {
     );
     expect(screen.getByRole("link", { name: /Ver demonstração/i })).toHaveAttribute(
       "href",
-      "/demo",
+      "/#demonstracao",
     );
     const header = screen.getByRole("banner");
     expect(within(header).getByRole("link", { name: "Entrar com GitHub" })).toHaveAttribute(
       "href",
       "/api/auth/github",
     );
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("mostra a página 404 para a antiga rota /demo", () => {
+    const fetchMock = createFetchMock(() => {
+      throw new Error("A página 404 não pode chamar a API");
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    renderApp(["/demo"]);
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Página não encontrada" }),
+    ).toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
