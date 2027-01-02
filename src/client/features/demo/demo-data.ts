@@ -29,8 +29,6 @@ export interface DemoMonitor {
   recentIncidents: DemoIncident[];
 }
 
-export const DEMO_REFERENCE_LABEL = "30 de dezembro de 2026, 11h32 (horário de Brasília)";
-
 export const DEMO_MONITORS: DemoMonitor[] = [
   {
     id: "site-institucional",

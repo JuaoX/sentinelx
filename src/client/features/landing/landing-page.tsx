@@ -32,11 +32,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/client/components/ui/aler
 import { Badge } from "@/client/components/ui/badge";
 import { Button } from "@/client/components/ui/button";
 import { useMe } from "@/client/features/auth/queries";
-import {
-  DEMO_MONITORS,
-  DEMO_REFERENCE_LABEL,
-  type DemoMonitor,
-} from "@/client/features/demo/demo-data";
+import { DEMO_MONITORS, type DemoMonitor } from "@/client/features/demo/demo-data";
 import { cn } from "@/client/lib/utils";
 
 interface Feature {
@@ -1019,16 +1015,10 @@ function DemoSection({ user }: { user: { login: string } | null }) {
                 </div>
               </div>
 
-              <div className="mt-7 flex items-start gap-3 border border-sky-300 bg-sky-50 px-4 py-3.5 text-sm text-sky-950 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-100">
-                <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                <div className="space-y-0.5">
-                  <p className="leading-snug font-semibold">Dados de exemplo (somente leitura)</p>
-                  <p className="text-current/85 text-sm leading-relaxed">
-                    Dados fictícios, congelados em {DEMO_REFERENCE_LABEL}. Nada aqui é criado,
-                    alterado ou enviado aos nossos servidores, e nenhuma conta é necessária.
-                  </p>
-                </div>
-              </div>
+              <p className="text-muted-foreground mt-7 flex items-center gap-2 font-mono text-[0.6875rem] font-bold tracking-[0.12em] uppercase">
+                <Info className="size-3.5 shrink-0" aria-hidden="true" />
+                Dados de exemplo (somente leitura)
+              </p>
 
               <dl className="mt-6 grid grid-cols-2 gap-px border bg-border lg:grid-cols-4">
                 {summary.map((item) => (

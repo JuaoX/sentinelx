@@ -106,13 +106,8 @@ describe("LandingPage", () => {
       }),
     ).toBeInTheDocument();
 
-    const notice = within(demo).getByText("Dados de exemplo (somente leitura)").parentElement;
-    expect(notice).toHaveTextContent(
-      "Dados fictícios, congelados em 30 de dezembro de 2026, 11h32",
-    );
-    expect(notice).toHaveTextContent(
-      "Nada aqui é criado, alterado ou enviado aos nossos servidores",
-    );
+    expect(within(demo).getByText("Dados de exemplo (somente leitura)")).toBeInTheDocument();
+    expect(within(demo).queryByText(/Dados fictícios/i)).not.toBeInTheDocument();
 
     expect(within(demo).getAllByRole("article")).toHaveLength(3);
     expect(demoStatValue("Monitores de exemplo")).toBe("3");
