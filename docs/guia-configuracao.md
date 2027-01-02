@@ -1,4 +1,4 @@
-# Guia de configuração — SentinelX
+# Guia de configuração do SentinelX
 
 Este guia mostra, passo a passo, como configurar o SentinelX no seu computador e publicar
 o primeiro deploy na Cloudflare. **Nunca cole segredos (Client Secret, chave de
@@ -92,7 +92,7 @@ Abra <http://localhost:5173>. Verifique:
   consulta a API pública para monitores reais cadastrados.
 - `/api/health` responde `{"status":"ok","service":"sentinelx"}`.
 - **Entrar com GitHub** conclui o login e leva para `/app`.
-- Em `/app`, o menu do usuário (canto superior direito) permite trocar o tema e **Sair**.
+- Em `/app`, o botão de tema alterna diretamente entre claro e escuro e o menu do usuário permite **Sair**.
 
 Sem o `.dev.vars`, a landing e a demo continuam abrindo, mas o botão de login mostra um
 erro de configuração do servidor (esperado).
@@ -102,7 +102,7 @@ erro de configuração do servidor (esperado).
 ## 3. Publicar na Cloudflare
 
 Os comandos abaixo são executados no seu terminal. O Wrangler abre o navegador para você
-autorizar a conta — nenhum token precisa ser colado no chat.
+autorizar a conta; nenhum token precisa ser colado no chat.
 
 ### 3.1. Renovar o login do Wrangler
 

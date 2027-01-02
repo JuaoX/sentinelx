@@ -1,8 +1,8 @@
-# SentinelX — Plano da Fase 1
+# SentinelX: Plano da Fase 1
 
 > **Status:** aprovado com ajustes em 30/12/2026; Fase 2 em execução.
 > **Data da pesquisa:** 30/12/2026.
-> **Ajustes aprovados incorporados:** limite global de 30 monitores ativos (além de 5 por usuário); "No ar" somente para HTTP 200–299; monitor pausado aparece como "Pausado" e o tempo de pausa não conta na disponibilidade; demonstração estática identificada como exemplo + página pública de status real monitorando sites externos.
+> **Ajustes aprovados incorporados:** limite global de 30 monitores ativos (além de 5 por usuário); "No ar" somente para HTTP 200 a 299; monitor pausado aparece como "Pausado" e o tempo de pausa não conta na disponibilidade; demonstração estática identificada como exemplo + página pública de status real monitorando sites externos.
 > **Escopo:** plano de produto, telas, dados, rotas, limites do plano gratuito e riscos. Nenhum código de aplicação foi criado nesta fase.
 
 ## 1. Resumo
@@ -66,7 +66,7 @@ Regra pura, sem I/O, que recebe o estado anterior do monitor e o resultado da ve
 - **24 h:** janela rolante das últimas 24 horas, calculada a partir das verificações detalhadas.
 - **7 d:** soma dos resumos diários dos últimos 7 dias UTC, incluindo o dia atual.
 - **30 d:** soma dos resumos diários dos últimos 30 dias UTC, incluindo o dia atual.
-- A disponibilidade é `verificações no ar / total de verificações` da janela. Sem verificações na janela, exibo `—` (nunca 100% artificial).
+- A disponibilidade é `verificações no ar / total de verificações` da janela. Sem verificações na janela, exibo `-` (nunca 100% artificial).
 - **Gráfico de tempo de resposta:** 24 h em blocos de 30 minutos (48 pontos, a partir das verificações); 7 d e 30 d com a média diária dos resumos. O gráfico tem resumo textual e alternativa em tabela.
 - **Retenção:** verificações detalhadas por 7 dias (limpeza horária indexada); resumos diários por 30 dias. Incidentes e notificações ficam enquanto o monitor existir (volume pequeno). A limpeza roda dentro do mesmo cron, em uma janela fixa por hora.
 
@@ -74,7 +74,7 @@ Regra pura, sem I/O, que recebe o estado anterior do monitor e o resultado da ve
 
 - O limite de **5 monitores por usuário** é garantido por um **trigger no D1** além da checagem no serviço, para evitar corrida em criações simultâneas.
 - O limite **global de 30 monitores ativos** (não pausados) também é garantido por triggers no D1: criar monitor ativo ou retomar um monitor pausado é bloqueado com mensagem clara quando já existem 30 ativos. Pausar um monitor libera uma vaga; monitores pausados continuam contando apenas no limite de 5 por usuário. A API valida antes e mapeia o erro do trigger (`global_active_monitor_limit_reached`) para a mesma mensagem amigável, inclusive em corrida.
-- Cada monitor recebe um `slug` aleatório de 12 caracteres (base32 minúsculo) na criação, imutável. A página pública mostra nome, hostname (sem caminho/query), status, disponibilidade, gráfico e incidentes — nunca dados do dono, URL completa, id interno ou webhook.
+- Cada monitor recebe um `slug` aleatório de 12 caracteres (base32 minúsculo) na criação, imutável. A página pública mostra nome, hostname (sem caminho/query), status, disponibilidade, gráfico e incidentes: nunca dados do dono, URL completa, id interno ou webhook.
 - **Demonstração estática:** "Ver demonstração" abre `/demo`, com dados de exemplo embutidos no bundle do cliente, claramente identificados como exemplo. Não cria sessão, não chama API e não tem nenhum controle de escrita. As páginas públicas de exemplo usam slugs reservados `demo-*` e são renderizadas pelo mesmo componente da página real, só que com os dados de exemplo. Nenhuma rota de API aceita um "modo demo". O horário de "última verificação" da demo é relativo a uma data fixa de referência para não parecer dado ao vivo.
 - **Página pública real:** além da demo, o deploy publica `/status/:slug` com dados reais de monitores ativos de sites externos (ex.: sites institucionais ou de serviços públicos estáveis), cadastrados pelo operador na própria aplicação. O link fica visível no README e na landing; não há dados fake nessa página.
 
@@ -87,14 +87,14 @@ Todas as telas são mobile-first a partir de 360 px, com tema claro/escuro e est
 | Rota | Acesso | Conteúdo e ações | Estados |
 | --- | --- | --- | --- |
 | `/` | Público | Proposta do produto em linguagem simples, como funciona (3 passos), "Entrar com GitHub" e "Ver demonstração". Se logado, mostra "Abrir painel". | Erro de login via `?erro=oauth`; carregando sessão |
-| `/demo` | Público, somente leitura | Painel de exemplo com 3 monitores (um no ar, um fora do ar com incidente aberto, um pausado), aviso de demonstração, links para as páginas públicas de exemplo. Sem botões de criar/editar/pausar/excluir. | — |
+| `/demo` | Público, somente leitura | Painel de exemplo com 3 monitores (um no ar, um fora do ar com incidente aberto, um pausado), aviso de demonstração, links para as páginas públicas de exemplo. Sem botões de criar/editar/pausar/excluir. | - |
 | `/demo/monitors/:demoId` | Público, somente leitura | Mesma experiência do painel de um monitor, com dados de exemplo e link para a página pública de exemplo. | Monitor de demo inexistente → não encontrado |
-| `/app` | Autenticado | Lista dos monitores do usuário (até 5) com status, host, última verificação e disponibilidade 24 h; botão "Novo monitor" (desabilitado com explicação ao atingir 5); menu do usuário com tema e sair. | Carregando (skeleton), vazio com CTA, erro com "Tentar novamente", sessão expirada → landing |
+| `/app` | Autenticado | Lista dos monitores do usuário (até 5) com status, host, última verificação e disponibilidade 24 h; botão "Novo monitor" (desabilitado com explicação ao atingir 5); botão de tema e menu do usuário com sair. | Carregando (skeleton), vazio com CTA, erro com "Tentar novamente", sessão expirada → landing |
 | `/app/monitors/new` | Autenticado | Formulário: nome, URL e webhook do Discord opcional, com texto de ajuda. Limite de 5 e erros de campo vindos do servidor. | Enviando, sucesso (vai para o detalhe + toast), erro de limite, erro de validação |
 | `/app/monitors/:id` | Dono do monitor | Status atual, última verificação, link público + copiar, ações (editar, pausar/retomar, excluir com confirmação), cards de disponibilidade 24 h/7 d/30 d, gráfico de tempo de resposta com seletor de período e tabela alternativa, histórico de incidentes, aviso de incidente aberto. | Carregando, não encontrado (inclusive monitor de outro usuário), erro, pausado, sem dados, erro de ação |
 | `/app/monitors/:id/edit` | Dono do monitor | Edição de nome, URL e webhook. O webhook atual nunca é preenchido: mostro "Webhook configurado" e ofereço removê-lo ou substituí-lo. | Enviando, sucesso (volta ao detalhe + toast), erros de campo |
 | `/status/:slug` | Público | Página pública: nome + hostname, status com ícone e texto, última verificação, incidente ativo, disponibilidade 24 h/7 d/30 d, gráfico com seletor de período e tabela alternativa, histórico de incidentes, atualização automática a cada 60 s. | Carregando, não encontrado, erro com retry, sem dados, pausado; slugs `demo-*` usam dados de exemplo |
-| `*` | Público | Página 404 com link para o início. | — |
+| `*` | Público | Página 404 com link para o início. | - |
 
 ### Padrões de interface e acessibilidade (WCAG 2.2 AA)
 
@@ -104,7 +104,7 @@ Todas as telas são mobile-first a partir de 360 px, com tema claro/escuro e est
 - Alvos de toque de pelo menos 44 px, contraste mínimo 4,5:1 para texto e 3:1 para componentes, layout em uma coluna a partir de 360 px.
 - Gráficos com `<figure>`, título, resumo textual e botão "Ver dados em tabela"; animações desligadas com `prefers-reduced-motion`.
 - Toasts e atualizações assíncronas com `aria-live="polite"`; nenhuma atualização automática rouba foco.
-- Tema claro/escuro/sistema persistido em `localStorage` e aplicado antes da primeira pintura; `<html lang="pt-BR">`.
+- Tema claro/escuro com padrão escuro, alternado por botão e persistido em `localStorage`, aplicado antes da primeira pintura; `<html lang="pt-BR">`.
 - Datas relativas com `<time datetime>` e valor absoluto acessível.
 
 ---
@@ -143,7 +143,7 @@ Todos os horários são inteiros em milissegundos UTC (`INTEGER`). Dias de resum
 | --- | --- | --- |
 | `id` | TEXT PK | UUID |
 | `user_id` | TEXT NOT NULL FK → `users(id)` ON DELETE CASCADE | |
-| `name` | TEXT NOT NULL | 1–60 caracteres |
+| `name` | TEXT NOT NULL | 1 a 60 caracteres |
 | `url` | TEXT NOT NULL | URL normalizada |
 | `slug` | TEXT NOT NULL UNIQUE | 12 caracteres, nunca começa com `demo-` |
 | `webhook_url_encrypted` | TEXT NULL | AES-GCM; nunca sai do servidor |
@@ -161,8 +161,8 @@ Todos os horários são inteiros em milissegundos UTC (`INTEGER`). Dias de resum
 
 Índices/constraints:
 
-- `idx_monitors_user_created (user_id, created_at)` — lista do dono.
-- `idx_monitors_due (next_check_at) WHERE is_paused = 0` — índice parcial para a busca de vencidos.
+- `idx_monitors_user_created (user_id, created_at)`: lista do dono.
+- `idx_monitors_due (next_check_at) WHERE is_paused = 0`: índice parcial para a busca de vencidos.
 - Trigger `trg_monitors_user_limit_ins` (`BEFORE INSERT`) que aborta com `monitor_limit_reached` se o usuário já tiver 5 monitores.
 - Trigger `trg_monitors_global_active_ins` (`BEFORE INSERT`) que aborta com `global_monitor_limit_reached` se o novo monitor não estiver pausado e já houver 30 monitores ativos.
 - Trigger `trg_monitors_global_active_resume` (`BEFORE UPDATE OF is_paused`) que aborta com `global_active_monitor_limit_reached` ao retomar (`1 → 0`) com 30 monitores já ativos. Pausar (`0 → 1`) sempre libera a vaga; o serviço também valida antes para devolver a mensagem amigável.
@@ -179,7 +179,7 @@ Todos os horários são inteiros em milissegundos UTC (`INTEGER`). Dias de resum
 | `response_time_ms` | INTEGER NULL | |
 | `error_code` | TEXT NULL | `timeout`, `network`, `tls`, `http_status`, `too_many_redirects`, `blocked_url`, `invalid_redirect`, `unknown` |
 
-Índice: `idx_checks_monitor_checked (monitor_id, checked_at)` — cobre 24 h, gráfico e limpeza por monitor. Não crio índice global em `checked_at` para não pagar escrita extra em cada verificação; a limpeza é feita por monitor usando o índice composto.
+Índice: `idx_checks_monitor_checked (monitor_id, checked_at)`: cobre 24 h, gráfico e limpeza por monitor. Não crio índice global em `checked_at` para não pagar escrita extra em cada verificação; a limpeza é feita por monitor usando o índice composto.
 
 **`daily_summaries`** (retenção de 30 dias)
 
@@ -290,7 +290,7 @@ Regras transversais:
 
 - **Cookies em produção:** `__Host-sentinelx_session` (HttpOnly, Secure, SameSite=Lax, Path=/, sem Domain, 7 dias); `__Host-sentinelx_csrf` (Secure, SameSite=Lax, Path=/, legível pelo JS, mesmo prazo); `__Host-sentinelx_oauth` (HttpOnly, Secure, SameSite=Lax, Path=/, 10 min). O prefixo `__Host-` impede injeção por subdomínio.
 - **Sessão:** token aleatório de 32 bytes; o banco guarda só o SHA-256. Logout apaga a linha. Expiração verificada no servidor a cada requisição.
-- **OAuth:** `state` aleatório comparado em tempo constante + PKCE S256; escopo mínimo `read:user` (sem e-mail, sem repositórios, sem `offline_access`). O token do GitHub é usado só para ler o perfil e descartado imediatamente — portanto a mudança do GitHub para tokens expiráveis (novos apps a partir de 05/01/2027) não nos afeta.
+- **OAuth:** `state` aleatório comparado em tempo constante + PKCE S256; escopo mínimo `read:user` (sem e-mail, sem repositórios, sem `offline_access`). O token do GitHub é usado só para ler o perfil e descartado imediatamente: portanto a mudança do GitHub para tokens expiráveis (novos apps a partir de 05/01/2027) não nos afeta.
 - **CSRF:** dupla proteção em todo POST/PATCH/DELETE: `Origin` precisa ser igual a `APP_ORIGIN` **e** o cabeçalho `X-CSRF-Token` precisa bater com o cookie CSRF (comparação em tempo constante). O cliente lê o cookie CSRF e envia o cabeçalho; um site malicioso não consegue ler o cookie nem enviar esse cabeçalho.
 - **Rate limit de login:** por IP com hash; o IP vem de `CF-Connecting-IP` (não confio em `X-Forwarded-For`). Em desenvolvimento, aceito o fallback local.
 
@@ -387,7 +387,7 @@ flowchart LR
 6. **Manutenção:** uma vez por hora (minuto fixo), no mesmo cron, apagar dados expirados em lotes limitados (verificações > 7 dias por monitor, resumos fora da janela de 30 dias, sessões e rate limits expirados). Nesse minuto, o lote de verificações pode cair para 5 para manter folga de subrequisições.
 7. Se não houver monitores vencidos, o cron só faz as leituras mínimas e termina.
 
-**Concorrência e idempotência:** o próximo cron só ocorre 60 s depois e as verificações têm timeout de 10 s; ainda assim, os índices únicos parciais (incidente aberto e outbox) impedem duplicação de incidente/alerta mesmo se duas execuções se sobrepuserem. Se um monitor não for processado em um minuto por excesso de fila, ele continua vencido e é pego no minuto seguinte — atraso, nunca perda.
+**Concorrência e idempotência:** o próximo cron só ocorre 60 s depois e as verificações têm timeout de 10 s; ainda assim, os índices únicos parciais (incidente aberto e outbox) impedem duplicação de incidente/alerta mesmo se duas execuções se sobrepuserem. Se um monitor não for processado em um minuto por excesso de fila, ele continua vencido e é pego no minuto seguinte: atraso, nunca perda.
 
 ### 6.4 Pipeline de verificação e SSRF
 
@@ -400,8 +400,8 @@ flowchart LR
    - rejeitar URL que não seja `http/https`, com caracteres de controle, tamanho acima de 2048 caracteres ou host vazio.
 2. **Buscar com `redirect: "manual"`, `cache: "no-store"`, `AbortController` de 10 s**, cabeçalhos mínimos (`User-Agent`, `Accept`). Não envio cookies nem credenciais. Não leio o corpo; chamo `response.body?.cancel()`.
 3. **Redirecionamentos:** para 301/302/303/307/308 com `Location`, resolvo a URL relativa, aplico novamente a validação completa e acesso o novo destino. Máximo 3 saltos; sem `Location` ou destino inválido → falha.
-4. **Classificar:** 200–399 = `up`; 400+ = `down` com `error_code = http_status`; exceções mapeadas para códigos seguros (`timeout`, `network`, `tls`, `blocked_url`, `invalid_redirect`, `unknown`). Mensagens internas de erro não são persistidas nem exibidas.
-5. **Proteção de plataforma:** conforme a documentação atual do Workers, `fetch()` implantado bloqueia IP literal (403) e retorna 530 quando um hostname resolve para faixas privadas/reservadas, além de proteger IPs internos da Cloudflare. Nossa validação é a primeira barreira; a da plataforma é defesa em profundidade. Em `workerd` local essas proteções de saída não valem — por isso o validador próprio também bloqueia tudo localmente e os testes de rede externa são mockados.
+4. **Classificar:** 200 a 399 = `up`; 400+ = `down` com `error_code = http_status`; exceções mapeadas para códigos seguros (`timeout`, `network`, `tls`, `blocked_url`, `invalid_redirect`, `unknown`). Mensagens internas de erro não são persistidas nem exibidas.
+5. **Proteção de plataforma:** conforme a documentação atual do Workers, `fetch()` implantado bloqueia IP literal (403) e retorna 530 quando um hostname resolve para faixas privadas/reservadas, além de proteger IPs internos da Cloudflare. Nossa validação é a primeira barreira; a da plataforma é defesa em profundidade. Em `workerd` local essas proteções de saída não valem: por isso o validador próprio também bloqueia tudo localmente e os testes de rede externa são mockados.
 
 **O que a proteção SSRF não cobre (vai para o README):**
 
@@ -424,19 +424,19 @@ Cada invocação do Workers Free tem no máximo **50 subrequisições**. Se o cr
 
 | Produto | Limite no plano gratuito | Fonte |
 | --- | --- | --- |
-| Workers — requisições | 100.000/dia (reset 00:00 UTC); invocações de cron contam | https://developers.cloudflare.com/workers/platform/limits/ e /pricing/ |
-| Workers — CPU | 10 ms por invocação (HTTP e Cron Trigger) | /workers/platform/limits/ |
-| Workers — subrequisições | 50 por invocação (cada salto de redirecionamento conta) | /workers/platform/limits/ |
-| Workers — conexões simultâneas de saída | 6 por invocação | /workers/platform/limits/ |
-| Workers — memória / tamanho | 128 MB por isolate; 64 MiB de Worker | /workers/platform/limits/ |
+| Workers: requisições | 100.000/dia (reset 00:00 UTC); invocações de cron contam | https://developers.cloudflare.com/workers/platform/limits/ e /pricing/ |
+| Workers: CPU | 10 ms por invocação (HTTP e Cron Trigger) | /workers/platform/limits/ |
+| Workers: subrequisições | 50 por invocação (cada salto de redirecionamento conta) | /workers/platform/limits/ |
+| Workers: conexões simultâneas de saída | 6 por invocação | /workers/platform/limits/ |
+| Workers: memória / tamanho | 128 MB por isolate; 64 MiB de Worker | /workers/platform/limits/ |
 | Cron Triggers | 5 por conta; duração máxima de 15 min por invocação | /workers/platform/limits/ e /workers/configuration/cron-triggers/ |
 | Arquivos estáticos | 20.000 arquivos por versão, 25 MiB por arquivo; requisições a estáticos são gratuitas e ilimitadas | /workers/platform/limits/ e /workers/static-assets/billing-and-limitations/ |
-| D1 — linhas lidas | 5.000.000/dia | /d1/platform/pricing/ |
-| D1 — linhas escritas | 100.000/dia (INSERT, UPDATE, DELETE e manutenção de índices contam) | /d1/platform/pricing/ |
-| D1 — armazenamento | 5 GB por conta; 500 MB por banco; 10 bancos por conta | /d1/platform/limits/ |
-| D1 — Time Travel | 7 dias no plano gratuito | /d1/platform/limits/ |
-| D1 — consultas por invocação | 1.000 (um `db.batch()` conta como 1 consulta) | /d1/platform/limits/ |
-| D1 — outros | consulta com até 30 s; linha até 2 MB; SQL até 100 KB; 100 parâmetros por consulta | /d1/platform/limits/ |
+| D1: linhas lidas | 5.000.000/dia | /d1/platform/pricing/ |
+| D1: linhas escritas | 100.000/dia (INSERT, UPDATE, DELETE e manutenção de índices contam) | /d1/platform/pricing/ |
+| D1: armazenamento | 5 GB por conta; 500 MB por banco; 10 bancos por conta | /d1/platform/limits/ |
+| D1: Time Travel | 7 dias no plano gratuito | /d1/platform/limits/ |
+| D1: consultas por invocação | 1.000 (um `db.batch()` conta como 1 consulta) | /d1/platform/limits/ |
+| D1: outros | consulta com até 30 s; linha até 2 MB; SQL até 100 KB; 100 parâmetros por consulta | /d1/platform/limits/ |
 | GitHub OAuth | Gratuito; escopo `read:user`; token descartado após o login | https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps |
 | Discord webhooks | Gratuito; sem limite fixo documentado por webhook; tratar 429 e `Retry-After` | https://docs.discord.com/developers/resources/webhook e /topics/rate-limits |
 | GitHub Actions | Repositório público: runners padrão gratuitos | (fora do produto; usado no CI) |
@@ -450,9 +450,9 @@ Premissas: 30 monitores ativos, cada um verificado 288 vezes/dia (a cada 5 min),
 | Recurso | Estimativa | Limite grátis | Folga |
 | --- | --- | --- | --- |
 | Invocações do cron | 1.440/dia | 100.000 req/dia | ~98.560 req/dia para API |
-| Verificações | 30 × 288 = 8.640/dia | — | — |
+| Verificações | 30 × 288 = 8.640/dia | - |: |
 | Subrequisições por invocação do cron (pior caso) | ~36 (6 verificações × até 4 saltos = 24, + 2 selects D1, + 2 batches D1, + 3 alertas, + até 5 na manutenção) | 50 | ~14 |
-| Linhas escritas no D1 (estimativa conservadora) | ~8 por verificação → ~69.000/dia + alertas/API/limpeza ≈ 75–85 mil | 100.000/dia | ~15–25 mil |
+| Linhas escritas no D1 (estimativa conservadora) | ~8 por verificação → ~69.000/dia + alertas/API/limpeza ≈ 75 a 85 mil | 100.000/dia | ~15 a 25 mil |
 | Linhas lidas no D1 | consultas indexadas; dezenas de milhares a poucas centenas de milhares/dia | 5.000.000/dia | alta |
 | Armazenamento | verificações de 7 dias: ~60 mil linhas pequenas; resumos: 900 linhas; incidentes: poucos | 500 MB/banco | alta |
 | CPU por invocação | caminho de cron enxuto, sem Hono, lotes pequenos; D1/fetch não contam como CPU | 10 ms | a medir na Fase 3 |
@@ -497,7 +497,7 @@ Premissas: 30 monitores ativos, cada um verificado 288 vezes/dia (a cada 5 min),
 
 | Risco | Probabilidade / impacto | Mitigação |
 | --- | --- | --- |
-| Estourar 50 subrequisições ou 10 ms de CPU no cron | Média / alto | Lote de 3–6, timeout, `batch()`, índice parcial, caminho de cron sem Hono; medir CPU e `meta` reais na Fase 3; reduzir lote se necessário |
+| Estourar 50 subrequisições ou 10 ms de CPU no cron | Média / alto | Lote de 3 a 6, timeout, `batch()`, índice parcial, caminho de cron sem Hono; medir CPU e `meta` reais na Fase 3; reduzir lote se necessário |
 | Estourar 100 mil escritas/dia no D1 | Média / alto | Meta de 30 monitores ativos, índice único em `checks` (sem índice global), limpeza em lote, medir escritas; documentar capacidade e atraso acima dela |
 | Cron atrasar ou executar de forma duplicada | Baixa / médio | Estado idempotente, índices únicos parciais, outbox deduplicada, próxima verificação relativa à execução; atraso é visível como "última verificação há X min" |
 | Alerta perdido ou duplicado | Média / médio | Outbox transacional, `UNIQUE (incident_id, kind)`, retentativas com backoff, respeito a 429; falha definitiva registrada; sem promessa de entrega exactly-once |
@@ -515,7 +515,7 @@ Premissas: 30 monitores ativos, cada um verificado 288 vezes/dia (a cada 5 min),
 
 ## 11. Fases, dependências externas e critérios de aceite
 
-### Fase 2 — base do projeto, banco, login, CI e primeiro deploy
+### Fase 2: base do projeto, banco, login, CI e primeiro deploy
 
 - Scaffold React + Vite + TypeScript strict + Tailwind + shadcn/ui; Worker Hono + D1 + Drizzle; plugin oficial do Cloudflare Vite; dependências fixadas no `pnpm-lock.yaml`.
 - Migrações iniciais (schema completo ou incremental, decidirei com base no risco; o alvo é o schema da seção 4), `.dev.vars.example`, scripts de desenvolvimento e seed local.
@@ -523,9 +523,9 @@ Premissas: 30 monitores ativos, cada um verificado 288 vezes/dia (a cada 5 min),
 - CI completa no GitHub Actions; deploy no `*.workers.dev` com migrações aplicadas.
 - Critério de aceite: typecheck, lint, testes e build verdes; login real funcionando na URL pública; cookies com flags corretas; rota protegida sem sessão retorna 401; demo ainda não implementada ou apenas placeholder.
 
-**Dependências externas que você precisará fornecer/confirmar na Fase 2:** conta Cloudflare com Workers Free + D1, GitHub OAuth App (client id/secret e callback `<origem>/api/auth/github/callback`), repositório GitHub para o Actions e secrets `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID`. Sem isso, consigo entregar e testar tudo localmente, mas não o deploy público. O passo a passo fica em `docs/guia-configuracao.md`; nenhum valor secreto deve ser colado no chat — apenas nomes de variáveis e IDs públicos.
+**Dependências externas que você precisará fornecer/confirmar na Fase 2:** conta Cloudflare com Workers Free + D1, GitHub OAuth App (client id/secret e callback `<origem>/api/auth/github/callback`), repositório GitHub para o Actions e secrets `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID`. Sem isso, consigo entregar e testar tudo localmente, mas não o deploy público. O passo a passo fica em `docs/guia-configuracao.md`; nenhum valor secreto deve ser colado no chat: apenas nomes de variáveis e IDs públicos.
 
-### Fase 3 — funcionalidades, uma por vez
+### Fase 3: funcionalidades, uma por vez
 
 1. **Monitores:** CRUD, limite de 5, pausa/retomada, slug, autorização e telas.
 2. **Verificação:** validação SSRF, executor com redirecionamentos/timeout, cron em lotes, retenção/limpeza e testes.
@@ -535,7 +535,7 @@ Premissas: 30 monitores ativos, cada um verificado 288 vezes/dia (a cada 5 min),
 
 Cada item só é considerado pronto com testes próprios verdes e sem regressão nos anteriores.
 
-### Fase 4 — revisão de segurança, acessibilidade e README
+### Fase 4: revisão de segurança, acessibilidade e README
 
 - Revisão de segurança (checklist da seção 8), testes de abuso (ownership, CSRF, webhook, SSRF, rate limit).
 - Auditoria de acessibilidade (axe + teclado + contraste + zoom 200% + 360 px) e correções.
@@ -549,7 +549,7 @@ Cada item só é considerado pronto com testes próprios verdes e sem regressão
 ## 12. Decisões que preciso que você aprove (ou ajuste)
 
 1. **Cron a cada minuto com lote de 6 monitores**, verificações a cada ~5 min e meta de 30 monitores ativos no plano gratuito (acima disso, atraso; ~40 é o teto prático).
-2. **"No ar" = HTTP 200–399 em até 10 s**, seguindo até 3 redirecionamentos; 4xx/5xx/timeout/erro = falha. Não há opção de código esperado nem método customizado no MVP.
+2. **"No ar" = HTTP 200 a 399 em até 10 s**, seguindo até 3 redirecionamentos; 4xx/5xx/timeout/erro = falha. Não há opção de código esperado nem método customizado no MVP.
 3. **Pausar não fecha incidente aberto**; ele só fecha na primeira verificação com sucesso após retomar. Editar a URL zera a sequência de falhas e mantém eventual incidente aberto até o próximo sucesso.
 4. **Sem IP literal**: só domínios, portas 80/443. A lista de IPs privados/reservados continua implementada e testada para URLs/redirecionamentos.
 5. **Webhook criptografado no D1** com chave em segredo do Worker (além de validado, mascarado e nunca devolvido).
@@ -563,16 +563,16 @@ Se estiver de acordo, é só responder **"aprovado"** (ou apontar os ajustes). C
 
 ## 13. Fontes oficiais consultadas (30/12/2026)
 
-- Cloudflare Workers — Limits: https://developers.cloudflare.com/workers/platform/limits/
-- Cloudflare Workers — Pricing: https://developers.cloudflare.com/workers/platform/pricing/
-- Cloudflare Workers — Cron Triggers: https://developers.cloudflare.com/workers/configuration/cron-triggers/
-- Cloudflare Workers — Static Assets / Billing and limitations: https://developers.cloudflare.com/workers/static-assets/ e https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/
-- Cloudflare Workers — Fetch (proteções de IP de saída e modos de redirecionamento): https://developers.cloudflare.com/workers/runtime-apis/fetch/
-- Cloudflare Workers — Rate Limiting (avaliado e não adotado como base): https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/
-- Cloudflare D1 — Limits: https://developers.cloudflare.com/d1/platform/limits/
-- Cloudflare D1 — Pricing: https://developers.cloudflare.com/d1/platform/pricing/
-- Cloudflare D1 — `batch()` e transações: https://developers.cloudflare.com/d1/worker-api/d1-database/
-- Cloudflare D1 — Use indexes: https://developers.cloudflare.com/d1/best-practices/use-indexes/
-- GitHub — Authorizing OAuth apps: https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps
-- Discord — Webhook Resource: https://docs.discord.com/developers/resources/webhook
-- Discord — Rate Limits: https://docs.discord.com/developers/topics/rate-limits
+- Cloudflare Workers: Limits: https://developers.cloudflare.com/workers/platform/limits/
+- Cloudflare Workers: Pricing: https://developers.cloudflare.com/workers/platform/pricing/
+- Cloudflare Workers: Cron Triggers: https://developers.cloudflare.com/workers/configuration/cron-triggers/
+- Cloudflare Workers: Static Assets / Billing and limitations: https://developers.cloudflare.com/workers/static-assets/ e https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/
+- Cloudflare Workers: Fetch (proteções de IP de saída e modos de redirecionamento): https://developers.cloudflare.com/workers/runtime-apis/fetch/
+- Cloudflare Workers: Rate Limiting (avaliado e não adotado como base): https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/
+- Cloudflare D1: Limits: https://developers.cloudflare.com/d1/platform/limits/
+- Cloudflare D1: Pricing: https://developers.cloudflare.com/d1/platform/pricing/
+- Cloudflare D1: `batch()` e transações: https://developers.cloudflare.com/d1/worker-api/d1-database/
+- Cloudflare D1: Use indexes: https://developers.cloudflare.com/d1/best-practices/use-indexes/
+- GitHub: Authorizing OAuth apps: https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps
+- Discord: Webhook Resource: https://docs.discord.com/developers/resources/webhook
+- Discord: Rate Limits: https://docs.discord.com/developers/topics/rate-limits
