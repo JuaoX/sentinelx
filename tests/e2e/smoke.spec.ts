@@ -88,15 +88,13 @@ test("FAQ começa fechada e o rodapé mostra só o copyright", async ({ page }) 
   const footer = page.getByRole("contentinfo");
   const copyright = footer.getByText("©2026 SentinelX");
   await expect(copyright).toBeVisible();
-  await expect(copyright).toHaveCSS("text-align", "right");
+  await expect(copyright).toHaveCSS("text-align", "left");
   const copyrightBox = await copyright.boundingBox();
-  const accountBox = await footer.getByRole("navigation", { name: "Links da conta" }).boundingBox();
+  const introBox = await footer.getByText(/Fique de olho/).boundingBox();
   expect(copyrightBox).not.toBeNull();
-  expect(accountBox).not.toBeNull();
-  if (copyrightBox && accountBox) {
-    expect(
-      Math.abs(copyrightBox.x + copyrightBox.width - (accountBox.x + accountBox.width)),
-    ).toBeLessThan(1);
+  expect(introBox).not.toBeNull();
+  if (copyrightBox && introBox) {
+    expect(Math.abs(copyrightBox.x - introBox.x)).toBeLessThan(1);
   }
   await expect(footer.getByText(/Projeto de portfólio/i)).toHaveCount(0);
   await expect(footer.getByText(/Operação contínua/i)).toHaveCount(0);
@@ -171,7 +169,7 @@ test("rotas de monitores também são protegidas sem sessão", async ({ page }) 
   await expect(page.getByRole("heading", { level: 1, name: "Cadastrar monitor" })).toHaveCount(0);
 });
 
-test("painel mostra contagem acima de Atualizar, ações do mesmo tamanho e logo para a landing", async ({
+test("painel mostra contagem e ações alinhadas ao título, do mesmo tamanho e com logo para a landing", async ({
   page,
 }) => {
   await page.route("**/api/auth/me", async (route) => {
@@ -240,12 +238,20 @@ test("painel mostra contagem acima de Atualizar, ações do mesmo tamanho e logo
   expect(refreshBox).not.toBeNull();
   expect(createBox).not.toBeNull();
   if (countBox && refreshBox) {
+    expect(Math.abs(countBox.width - refreshBox.width)).toBeLessThan(1);
     expect(countBox.x + countBox.width).toBeLessThanOrEqual(refreshBox.x + refreshBox.width + 1);
     expect(countBox.y + countBox.height).toBeLessThanOrEqual(refreshBox.y);
   }
   if (refreshBox && createBox) {
     expect(Math.abs(refreshBox.width - createBox.width)).toBeLessThan(1);
     expect(Math.abs(refreshBox.height - createBox.height)).toBeLessThan(1);
+  }
+  if (test.info().project.name === "desktop" && countBox) {
+    const titleBox = await title.boundingBox();
+    expect(titleBox).not.toBeNull();
+    if (titleBox) {
+      expect(Math.abs(countBox.y - titleBox.y)).toBeLessThan(2);
+    }
   }
 
   await refresh.click();

@@ -148,45 +148,44 @@ export function DashboardPage() {
     <div className="space-y-8">
       <div>
         <SectionLabel>Painel</SectionLabel>
-        <h1 className="font-heading mt-3 text-3xl font-medium tracking-[-0.03em] sm:text-4xl">
-          Seus monitores
-        </h1>
-
-        <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <p className="text-muted-foreground max-w-2xl text-sm leading-relaxed sm:text-base">
-            Acompanhe o status dos seus sites. As verificações acontecem a cada 5 minutos e a tela
-            atualiza sozinha.
-          </p>
-          <div className="flex w-full shrink-0 flex-col items-end gap-3 sm:w-auto">
-            <Badge variant="outline" className="shrink-0 px-3 py-1.5">
+        <div className="mt-3 flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0">
+            <h1 className="font-heading text-3xl font-medium tracking-[-0.03em] sm:text-4xl">
+              Seus monitores
+            </h1>
+            <p className="text-muted-foreground mt-2 max-w-2xl text-sm leading-relaxed sm:text-base">
+              Acompanhe o status dos seus sites. As verificações acontecem a cada 5 minutos e a tela
+              atualiza sozinha.
+            </p>
+          </div>
+          <div className="flex w-full shrink-0 flex-col gap-2.5 sm:w-48">
+            <Badge variant="outline" className="w-full px-3 py-1.5">
               <Gauge aria-hidden="true" />
               {monitors.length} de {limits.perUser} monitores
             </Badge>
-            <div className="grid w-full gap-2.5 sm:w-48">
-              <RefreshButton onRefresh={handleRefresh} className="w-full" />
-              {atLimit ? (
-                <Button
-                  type="button"
-                  disabled
-                  aria-describedby="monitor-limit-help"
-                  className="w-full"
-                >
+            <RefreshButton onRefresh={handleRefresh} className="w-full" />
+            {atLimit ? (
+              <Button
+                type="button"
+                disabled
+                aria-describedby="monitor-limit-help"
+                className="w-full"
+              >
+                <Plus aria-hidden="true" />
+                Novo monitor
+              </Button>
+            ) : (
+              <Button asChild className="w-full">
+                <Link to="/app/monitors/new">
                   <Plus aria-hidden="true" />
                   Novo monitor
-                </Button>
-              ) : (
-                <Button asChild className="w-full">
-                  <Link to="/app/monitors/new">
-                    <Plus aria-hidden="true" />
-                    Novo monitor
-                  </Link>
-                </Button>
-              )}
-            </div>
+                </Link>
+              </Button>
+            )}
             {atLimit ? (
               <p
                 id="monitor-limit-help"
-                className="text-muted-foreground max-w-xs text-xs leading-relaxed sm:text-right"
+                className="text-muted-foreground w-full text-xs leading-relaxed sm:text-right"
               >
                 Você atingiu o limite de {limits.perUser} monitores por conta. Exclua um monitor
                 para criar outro.

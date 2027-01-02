@@ -242,7 +242,7 @@ function PublicFooter() {
       </div>
 
       <div className="border-t">
-        <div className="shell py-6 text-right">
+        <div className="shell py-6 text-left">
           <p className="text-muted-foreground text-xs">©2026 SentinelX</p>
         </div>
       </div>
