@@ -86,7 +86,18 @@ test("FAQ começa fechada e o rodapé mostra só o copyright", async ({ page }) 
   await expect(page.locator("#perguntas details[open]")).toHaveCount(0);
 
   const footer = page.getByRole("contentinfo");
-  await expect(footer.getByText("©2026 SentinelX")).toBeVisible();
+  const copyright = footer.getByText("©2026 SentinelX");
+  await expect(copyright).toBeVisible();
+  await expect(copyright).toHaveCSS("text-align", "right");
+  const copyrightBox = await copyright.boundingBox();
+  const accountBox = await footer.getByRole("navigation", { name: "Links da conta" }).boundingBox();
+  expect(copyrightBox).not.toBeNull();
+  expect(accountBox).not.toBeNull();
+  if (copyrightBox && accountBox) {
+    expect(
+      Math.abs(copyrightBox.x + copyrightBox.width - (accountBox.x + accountBox.width)),
+    ).toBeLessThan(1);
+  }
   await expect(footer.getByText(/Projeto de portfólio/i)).toHaveCount(0);
   await expect(footer.getByText(/Operação contínua/i)).toHaveCount(0);
 });
@@ -160,7 +171,7 @@ test("rotas de monitores também são protegidas sem sessão", async ({ page }) 
   await expect(page.getByRole("heading", { level: 1, name: "Cadastrar monitor" })).toHaveCount(0);
 });
 
-test("painel mostra contagem junto ao título, ações do mesmo tamanho e logo para a landing", async ({
+test("painel mostra contagem acima de Atualizar, ações do mesmo tamanho e logo para a landing", async ({
   page,
 }) => {
   await page.route("**/api/auth/me", async (route) => {
@@ -209,6 +220,7 @@ test("painel mostra contagem junto ao título, ações do mesmo tamanho e logo p
   const count = page.getByText("1 de 5 monitores");
   await expect(title).toBeVisible();
   await expect(count).toBeVisible();
+  await expect(page.getByText(/Limite do plano gratuito/i)).toHaveCount(0);
   await expect(page.getByRole("link", { name: "SentinelX: página inicial" })).toHaveAttribute(
     "href",
     "/",
@@ -219,24 +231,18 @@ test("painel mostra contagem junto ao título, ações do mesmo tamanho e logo p
   await expect(footer.getByText(/Projeto de portfólio/i)).toHaveCount(0);
   await expect(footer.getByRole("link", { name: "Página inicial" })).toHaveCount(0);
 
-  if (test.info().project.name === "desktop") {
-    const titleBox = await title.boundingBox();
-    const countBox = await count.boundingBox();
-    expect(titleBox).not.toBeNull();
-    expect(countBox).not.toBeNull();
-    if (titleBox && countBox) {
-      expect(countBox.x).toBeGreaterThanOrEqual(titleBox.x + titleBox.width - 1);
-      expect(countBox.x - (titleBox.x + titleBox.width)).toBeLessThan(32);
-      expect(Math.abs(countBox.y - titleBox.y)).toBeLessThan(24);
-    }
-  }
-
   const refresh = page.getByRole("button", { name: "Atualizar" });
   const create = page.getByRole("link", { name: "Novo monitor" });
+  const countBox = await count.boundingBox();
   const refreshBox = await refresh.boundingBox();
   const createBox = await create.boundingBox();
+  expect(countBox).not.toBeNull();
   expect(refreshBox).not.toBeNull();
   expect(createBox).not.toBeNull();
+  if (countBox && refreshBox) {
+    expect(countBox.x + countBox.width).toBeLessThanOrEqual(refreshBox.x + refreshBox.width + 1);
+    expect(countBox.y + countBox.height).toBeLessThanOrEqual(refreshBox.y);
+  }
   if (refreshBox && createBox) {
     expect(Math.abs(refreshBox.width - createBox.width)).toBeLessThan(1);
     expect(Math.abs(refreshBox.height - createBox.height)).toBeLessThan(1);

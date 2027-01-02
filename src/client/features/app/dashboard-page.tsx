@@ -148,22 +148,20 @@ export function DashboardPage() {
     <div className="space-y-8">
       <div>
         <SectionLabel>Painel</SectionLabel>
-        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-          <h1 className="font-heading text-3xl font-medium tracking-[-0.03em] sm:text-4xl">
-            Seus monitores
-          </h1>
-          <Badge variant="outline" className="shrink-0 px-3 py-1.5">
-            <Gauge aria-hidden="true" />
-            {monitors.length} de {limits.perUser} monitores
-          </Badge>
-        </div>
+        <h1 className="font-heading mt-3 text-3xl font-medium tracking-[-0.03em] sm:text-4xl">
+          Seus monitores
+        </h1>
 
         <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <p className="text-muted-foreground max-w-2xl text-sm leading-relaxed sm:text-base">
             Acompanhe o status dos seus sites. As verificações acontecem a cada 5 minutos e a tela
             atualiza sozinha.
           </p>
-          <div className="flex w-full shrink-0 flex-col gap-3 sm:w-auto sm:items-end">
+          <div className="flex w-full shrink-0 flex-col items-end gap-3 sm:w-auto">
+            <Badge variant="outline" className="shrink-0 px-3 py-1.5">
+              <Gauge aria-hidden="true" />
+              {monitors.length} de {limits.perUser} monitores
+            </Badge>
             <div className="grid w-full gap-2.5 sm:w-48">
               <RefreshButton onRefresh={handleRefresh} className="w-full" />
               {atLimit ? (
@@ -235,17 +233,12 @@ export function DashboardPage() {
         </section>
       ) : (
         <section aria-labelledby="monitors-list-title" className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2
-              id="monitors-list-title"
-              className="text-muted-foreground font-mono text-[0.6875rem] font-bold tracking-[0.14em] uppercase"
-            >
-              Monitores
-            </h2>
-            <p className="text-muted-foreground font-mono text-[0.625rem] tracking-wider uppercase">
-              Limite do plano gratuito: {limits.perUser} monitores por conta.
-            </p>
-          </div>
+          <h2
+            id="monitors-list-title"
+            className="text-muted-foreground font-mono text-[0.6875rem] font-bold tracking-[0.14em] uppercase"
+          >
+            Monitores
+          </h2>
           <ul className="grid gap-4 md:grid-cols-2">
             {monitors.map((monitor) => (
               <MonitorCard key={monitor.id} monitor={monitor} />

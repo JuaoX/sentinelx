@@ -123,15 +123,11 @@ describe("DashboardPage", () => {
       await screen.findByRole("heading", { level: 2, name: "Site principal" }),
     ).toBeInTheDocument();
 
-    expect(screen.getByText("4 de 5 monitores")).toBeInTheDocument();
-    const titleRow = screen.getByRole("heading", {
-      level: 1,
-      name: "Seus monitores",
-    }).parentElement;
-    if (!titleRow) {
-      throw new Error("Linha do título não encontrada");
-    }
-    expect(within(titleRow).getByText("4 de 5 monitores")).toBeInTheDocument();
+    const count = screen.getByText("4 de 5 monitores");
+    expect(count).toBeInTheDocument();
+    const refresh = screen.getByRole("button", { name: "Atualizar" });
+    expect(count.compareDocumentPosition(refresh) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByText(/Limite do plano gratuito/i)).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Menu da conta de maria" })).toBeInTheDocument();
     expect(screen.getAllByRole("listitem").length).toBeGreaterThanOrEqual(4);
 
