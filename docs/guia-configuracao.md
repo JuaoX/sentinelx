@@ -86,16 +86,15 @@ pnpm dev
 
 Abra <http://localhost:5173>. Verifique:
 
-- `/` mostra a landing.
-- `/demo` mostra o painel de exemplo (estático, sem chamar a API).
-- `/status/demo-loja-online` mostra a página pública de exemplo; `/status/:slug`
-  consulta a API pública para monitores reais cadastrados.
+- `/` mostra a landing com a seção de demonstração em `/#demonstracao`
+  (estática, somente leitura e sem chamar a API).
+- `/status/:slug` consulta a API pública para monitores reais cadastrados.
 - `/api/health` responde `{"status":"ok","service":"sentinelx"}`.
 - **Entrar com GitHub** conclui o login e leva para `/app`.
 - Em `/app`, o botão de tema alterna diretamente entre claro e escuro e o menu do usuário permite **Sair**.
 
-Sem o `.dev.vars`, a landing e a demo continuam abrindo, mas o botão de login mostra um
-erro de configuração do servidor (esperado).
+Sem o `.dev.vars`, a landing (com a demonstração) continua abrindo, mas o botão de login
+mostra um erro de configuração do servidor (esperado).
 
 ---
 
@@ -178,7 +177,7 @@ https://sentinelx.<seu-subdominio>.workers.dev
 Se for a primeira vez, a Cloudflare pode pedir para escolher um subdomínio `workers.dev`.
 Anote a URL: ela será `APP_ORIGIN` na produção.
 
-> Neste primeiro momento a landing e a demo já abrem, e `/api/health` responde. O login
+> Neste primeiro momento a landing (com a demonstração) já abre, e `/api/health` responde. O login
 > ainda não funciona até configurarmos o aplicativo OAuth e os secrets do Worker.
 
 ### 3.6. Criar o aplicativo OAuth de produção

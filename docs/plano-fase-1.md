@@ -75,8 +75,8 @@ Regra pura, sem I/O, que recebe o estado anterior do monitor e o resultado da ve
 - O limite de **5 monitores por usuário** é garantido por um **trigger no D1** além da checagem no serviço, para evitar corrida em criações simultâneas.
 - O limite **global de 30 monitores ativos** (não pausados) também é garantido por triggers no D1: criar monitor ativo ou retomar um monitor pausado é bloqueado com mensagem clara quando já existem 30 ativos. Pausar um monitor libera uma vaga; monitores pausados continuam contando apenas no limite de 5 por usuário. A API valida antes e mapeia o erro do trigger (`global_active_monitor_limit_reached`) para a mesma mensagem amigável, inclusive em corrida.
 - Cada monitor recebe um `slug` aleatório de 12 caracteres (base32 minúsculo) na criação, imutável. A página pública mostra nome, hostname (sem caminho/query), status, disponibilidade, gráfico e incidentes: nunca dados do dono, URL completa, id interno ou webhook.
-- **Demonstração estática:** "Ver demonstração" abre `/demo`, com dados de exemplo embutidos no bundle do cliente, claramente identificados como exemplo. Não cria sessão, não chama API e não tem nenhum controle de escrita. As páginas públicas de exemplo usam slugs reservados `demo-*` e são renderizadas pelo mesmo componente da página real, só que com os dados de exemplo. Nenhuma rota de API aceita um "modo demo". O horário de "última verificação" da demo é relativo a uma data fixa de referência para não parecer dado ao vivo.
-- **Página pública real:** além da demo, o deploy publica `/status/:slug` com dados reais de monitores ativos de sites externos (ex.: sites institucionais ou de serviços públicos estáveis), cadastrados pelo operador na própria aplicação. O link fica visível no README e na landing; não há dados fake nessa página.
+- **Demonstração estática:** "Ver demonstração" leva à seção `/#demonstracao` da própria landing, com dados de exemplo embutidos no bundle do cliente, claramente identificados como exemplo. A seção mostra o resumo (3 monitores: um no ar, um fora do ar com incidente aberto e um pausado) e três cards estáticos. Não cria sessão, não chama API e não tem nenhum controle de escrita. Slugs `demo-*` continuam reservados para não colidir com monitores reais. Nenhuma rota de API aceita um "modo demo". O horário de "última verificação" da demo é relativo a uma data fixa de referência para não parecer dado ao vivo.
+- **Página pública real:** o deploy publica `/status/:slug` com dados reais de monitores ativos de sites externos (ex.: sites institucionais ou de serviços públicos estáveis), cadastrados pelo operador na própria aplicação. O link fica visível no README e na landing; não há dados fake nessa página.
 
 ---
 
@@ -86,15 +86,13 @@ Todas as telas são mobile-first a partir de 360 px, com tema claro/escuro e est
 
 | Rota | Acesso | Conteúdo e ações | Estados |
 | --- | --- | --- | --- |
-| `/` | Público | Proposta do produto em linguagem simples, como funciona (3 passos), "Entrar com GitHub" e "Ver demonstração". Se logado, mostra "Abrir painel". | Erro de login via `?erro=oauth`; carregando sessão |
-| `/demo` | Público, somente leitura | Painel de exemplo com 3 monitores (um no ar, um fora do ar com incidente aberto, um pausado), aviso de demonstração, links para as páginas públicas de exemplo. Sem botões de criar/editar/pausar/excluir. | - |
-| `/demo/monitors/:demoId` | Público, somente leitura | Mesma experiência do painel de um monitor, com dados de exemplo e link para a página pública de exemplo. | Monitor de demo inexistente → não encontrado |
+| `/` | Público | Proposta do produto em linguagem simples, como funciona (3 passos), recursos, telemetria, demonstração estática em `/#demonstracao` com 3 monitores de exemplo (um no ar, um fora do ar com incidente aberto, um pausado) e sem controles de escrita, FAQ e "Entrar com GitHub". Se logado, mostra "Abrir painel". | Erro de login via `?erro=oauth`; carregando sessão |
 | `/app` | Autenticado | Lista dos monitores do usuário (até 5) com status, host, última verificação e disponibilidade 24 h; botão "Novo monitor" (desabilitado com explicação ao atingir 5); botão de tema e menu do usuário com sair. | Carregando (skeleton), vazio com CTA, erro com "Tentar novamente", sessão expirada → landing |
 | `/app/monitors/new` | Autenticado | Formulário: nome, URL e webhook do Discord opcional, com texto de ajuda. Limite de 5 e erros de campo vindos do servidor. | Enviando, sucesso (vai para o detalhe + toast), erro de limite, erro de validação |
 | `/app/monitors/:id` | Dono do monitor | Status atual, última verificação, link público + copiar, ações (editar, pausar/retomar, excluir com confirmação), cards de disponibilidade 24 h/7 d/30 d, gráfico de tempo de resposta com seletor de período e tabela alternativa, histórico de incidentes, aviso de incidente aberto. | Carregando, não encontrado (inclusive monitor de outro usuário), erro, pausado, sem dados, erro de ação |
 | `/app/monitors/:id/edit` | Dono do monitor | Edição de nome, URL e webhook. O webhook atual nunca é preenchido: mostro "Webhook configurado" e ofereço removê-lo ou substituí-lo. | Enviando, sucesso (volta ao detalhe + toast), erros de campo |
-| `/status/:slug` | Público | Página pública: nome + hostname, status com ícone e texto, última verificação, incidente ativo, disponibilidade 24 h/7 d/30 d, gráfico com seletor de período e tabela alternativa, histórico de incidentes, atualização automática a cada 60 s. | Carregando, não encontrado, erro com retry, sem dados, pausado; slugs `demo-*` usam dados de exemplo |
-| `*` | Público | Página 404 com link para o início. | - |
+| `/status/:slug` | Público | Página pública: nome + hostname, status com ícone e texto, última verificação, incidente ativo, disponibilidade 24 h/7 d/30 d, gráfico com seletor de período e tabela alternativa, histórico de incidentes, atualização automática a cada 60 s. | Carregando, não encontrado, erro com retry, sem dados, pausado |
+| `*` | Público | Página 404 com links para o início e para a demonstração na landing. | - |
 
 ### Padrões de interface e acessibilidade (WCAG 2.2 AA)
 
@@ -311,7 +309,7 @@ SentinelX/
       features/
         auth/                 # sessão, login, rota protegida
         landing/              # página inicial
-        demo/                 # dados de exemplo + telas somente leitura
+        demo/                 # dados estáticos da demonstração na landing
         monitors/             # lista, criar, editar, pausar, excluir
         dashboard/            # detalhe, disponibilidade, gráfico, incidentes
         public-status/        # página pública /status/:slug
@@ -373,7 +371,7 @@ flowchart LR
   S -->|OAuth / perfil| GH[GitHub]
 ```
 
-- Um único Worker serve os arquivos estáticos e a API. `run_worker_first: ["/api/*"]` garante que a API seja tratada pelo Hono; as demais rotas caem no fallback da SPA (`/status/:slug`, `/demo`, etc.).
+- Um único Worker serve os arquivos estáticos e a API. `run_worker_first: ["/api/*"]` garante que a API seja tratada pelo Hono; as demais rotas caem no fallback da SPA (`/status/:slug`, etc.).
 - Requisições a arquivos estáticos são gratuitas e ilimitadas; só as rotas que chamam o Worker contam no limite diário.
 - Sem CORS: frontend e API são da mesma origem, inclusive em desenvolvimento com o plugin do Cloudflare Vite.
 
@@ -487,7 +485,7 @@ Premissas: 30 monitores ativos, cada um verificado 288 vezes/dia (a cada 5 min),
 - **Unitários (Vitest):** regras de incidente (todas as transições e sequências), validação de URL/IP/redirecionamento, validação de webhook, criptografia do webhook, backoff de alertas, cálculo de disponibilidade e buckets do gráfico, rate limit.
 - **Integração Workers (`@cloudflare/vitest-plugin` com `cloudflareTest()`):** Hono + D1 real local com migrações aplicadas via `readD1Migrations`/`applyD1Migrations`; `fetch` externo mockado (alvos, GitHub, Discord); cron (`scheduled`) chamado por helper; testes de ownership com dois usuários; limites de 5 por usuário e 30 ativos globais via triggers; transação de batch; `EXPLAIN QUERY PLAN` das consultas quentes; cookies/CSRF/state OAuth.
 - **Frontend (Testing Library):** formulários com RHF + Zod, estados de carregando/vazio/erro/sucesso, navegação por teclado em diálogos, status com texto além de cor, alternativa em tabela do gráfico, tema.
-- **Playwright:** landing → demo somente leitura → página pública de exemplo; criar/editar/pausar/excluir monitor com sessão semeada no banco de teste (sem bypass em produção); página pública real; viewport 360×800 e desktop; tema claro/escuro; verificação de acessibilidade com axe (dependência de desenvolvimento) e navegação por teclado.
+- **Playwright:** landing com demonstração somente leitura na própria página → página pública; criar/editar/pausar/excluir monitor com sessão semeada no banco de teste (sem bypass em produção); página pública real; viewport 360×800 e desktop; tema claro/escuro; verificação de acessibilidade com axe (dependência de desenvolvimento) e navegação por teclado.
 - **CI (GitHub Actions):** `pnpm install --frozen-lockfile`, typecheck, lint, format check, testes, build, Playwright e deploy em `main` após tudo verde. O deploy roda migrações D1 e `wrangler deploy` usando secrets do repositório.
 - **O que não será automatizado com serviço real:** login real no GitHub e envio real ao Discord ficam em um smoke test manual documentado, porque exigem credenciais e interação humana. Nos testes automatizados, esses provedores são mockados. Não vou afirmar que "testei" algo que não executei.
 
@@ -553,7 +551,7 @@ Cada item só é considerado pronto com testes próprios verdes e sem regressão
 3. **Pausar não fecha incidente aberto**; ele só fecha na primeira verificação com sucesso após retomar. Editar a URL zera a sequência de falhas e mantém eventual incidente aberto até o próximo sucesso.
 4. **Sem IP literal**: só domínios, portas 80/443. A lista de IPs privados/reservados continua implementada e testada para URLs/redirecionamentos.
 5. **Webhook criptografado no D1** com chave em segredo do Worker (além de validado, mascarado e nunca devolvido).
-6. **Demonstração 100% estática no cliente**, sem sessão e sem nenhuma chamada de API; páginas públicas de exemplo em `/status/demo-*`.
+6. **Demonstração 100% estática no cliente**, dentro da landing em `/#demonstracao`, sem sessão e sem nenhuma chamada de API; slugs `demo-*` reservados no servidor.
 7. **Incidentes e notificações mantidos enquanto o monitor existir**; verificações 7 dias e resumos 30 dias (janelas 7 d/30 d em dias UTC, incluindo hoje; 24 h rolante).
 8. **Deploy em `*.workers.dev`** com GitHub OAuth App próprio; preciso das credenciais/recursos externos listados na Fase 2 para o deploy público.
 

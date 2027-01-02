@@ -18,16 +18,16 @@
 </p>
 
 **Aplicação:** <https://sentinelx.juaox.workers.dev>  
-**Demonstração:** <https://sentinelx.juaox.workers.dev/demo>  
+**Demonstração:** <https://sentinelx.juaox.workers.dev/#demonstracao>  
 **Status público real:** <https://sentinelx.juaox.workers.dev/status/m7aadnk7zhvs>
 
 O SentinelX verifica sites a cada 5 minutos, registra cada queda, abre um incidente após duas falhas seguidas e avisa no Discord quando o site cai e quando volta. A página pública de status permite compartilhar o estado dos serviços sem expor dados da conta.
 
 ## Capturas
 
-| Landing                                                    | Painel de demonstração                                                 |
-| ---------------------------------------------------------- | ---------------------------------------------------------------------- |
-| ![Landing do SentinelX](docs/capturas/landing-desktop.png) | ![Painel de demonstração do SentinelX](docs/capturas/demo-desktop.png) |
+| Landing                                                    | Demonstração na landing                                                 |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------- |
+| ![Landing do SentinelX](docs/capturas/landing-desktop.png) | ![Demonstração na landing do SentinelX](docs/capturas/demo-desktop.png) |
 
 ## Stack
 
@@ -43,7 +43,7 @@ O SentinelX verifica sites a cada 5 minutos, registra cada queda, abre um incide
 4. **Painel e páginas públicas:** disponibilidade de 24 h, 7 dias e 30 dias, gráfico de tempo de resposta, histórico de incidentes, atualização automática e botão Atualizar. A rota pública `/status/:slug` expõe somente nome, hostname, status, disponibilidade, gráfico e incidentes.
 5. **Cron único:** um Cron Trigger `* * * * *` processa até 6 monitores vencidos por minuto, entrega até 3 alertas pendentes e faz a limpeza periódica de dados expirados.
 
-Monitores pausados não são verificados e o tempo de pausa não entra na disponibilidade. A demonstração em `/demo` e `/status/demo-*` é estática, somente leitura e não chama a API.
+Monitores pausados não são verificados e o tempo de pausa não entra na disponibilidade. A demonstração fica na própria landing, com dados estáticos, somente leitura e sem chamar a API.
 
 ## Arquitetura
 
@@ -58,7 +58,7 @@ flowchart LR
   K --> A[Outbox de alertas] -->|webhook| Discord
 ```
 
-- `src/client/features/` organiza landing, demo, autenticação, painel, monitores e página pública.
+- `src/client/features/` organiza landing, dados de demonstração, autenticação, painel, monitores e página pública.
 - `src/server/routes/` contém apenas rotas HTTP; validação, autorização e regras ficam em `src/server/middleware/` e `src/server/services/`.
 - `src/shared/` concentra schemas Zod, DTOs e validações puras usadas no cliente e no servidor.
 - A regra de incidentes é uma função pura testada sem relógio nem banco (`evaluateIncidentRule`).
@@ -76,7 +76,7 @@ flowchart LR
 ## Qualidade e testes
 
 - **Worker:** testes de integração com D1 real em Miniflare cobrindo schema, triggers, OAuth, sessão, CSRF, rate limit, CRUD, validação anti-SSRF, executor HTTP, cron, incidentes, outbox, entrega de alertas, página pública e retenção.
-- **Cliente:** testes em jsdom com Testing Library para cliente HTTP, landing, demo estática, página pública, tema, rotas protegidas, painel e monitores.
+- **Cliente:** testes em jsdom com Testing Library para cliente HTTP, landing com demonstração estática, página pública, tema, rotas protegidas, painel e monitores.
 - **Ponta a ponta:** Playwright em desktop (1280 px) e mobile (360 px), incluindo acessibilidade com axe (WCAG 2.2 AA) em temas claro e escuro e navegação por teclado no gráfico.
 - **CI:** formatação, lint, tipos, testes, build, dry-run de deploy e Playwright a cada push e pull request.
 
@@ -91,7 +91,7 @@ pnpm db:migrate:local
 pnpm dev
 ```
 
-Abra <http://localhost:5173>. Sem `.dev.vars`, a landing, a demonstração e `/api/health` funcionam, mas o login não conclui.
+Abra <http://localhost:5173>. Sem `.dev.vars`, a landing (com a demonstração) e `/api/health` funcionam, mas o login não conclui.
 
 | Comando         | Descrição                                               |
 | --------------- | ------------------------------------------------------- |
