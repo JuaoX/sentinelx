@@ -157,12 +157,12 @@ describe("DashboardPage", () => {
     expect(
       within(blog).getByText(/o tempo de pausa não conta na disponibilidade/),
     ).toBeInTheDocument();
-    expect(within(blog).getByText("—")).toBeInTheDocument();
+    expect(within(blog).getByText("-")).toBeInTheDocument();
 
     const fresh = monitorCard("Novo site");
     expect(within(fresh).getByText("Aguardando")).toBeInTheDocument();
     expect(within(fresh).getByText("Aguardando a primeira verificação")).toBeInTheDocument();
-    expect(within(fresh).getByText("—")).toBeInTheDocument();
+    expect(within(fresh).getByText("-")).toBeInTheDocument();
   });
 
   it("atualiza a lista pelo botão Atualizar sem recarregar a página", async () => {

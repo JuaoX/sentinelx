@@ -277,7 +277,7 @@ describe("MonitorDetailPage", () => {
 
     expect(screen.getByText("99,7%")).toBeInTheDocument();
     expect(screen.getByText("99,5%")).toBeInTheDocument();
-    expect(screen.getAllByText("—").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("-").length).toBeGreaterThan(0);
 
     const publicPath = "/status/abc123def456";
     expect(screen.getByText(publicPath)).toBeInTheDocument();
@@ -441,7 +441,7 @@ describe("MonitorDetailPage", () => {
     const figure = screen.getByRole("figure");
     expect(
       within(figure).getByText(
-        "Tempo médio de resposta nas últimas 24 h: 182 ms — média de 1 de 2 blocos de 30 minutos com medição.",
+        "Tempo médio de resposta nas últimas 24 h: 182 ms (média de 1 de 2 blocos de 30 minutos com medição).",
       ),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "24 h" })).toHaveAttribute("aria-pressed", "true");
@@ -457,7 +457,7 @@ describe("MonitorDetailPage", () => {
     await user.click(screen.getByRole("button", { name: "7 dias" }));
     expect(
       await screen.findByText(
-        "Tempo médio de resposta nos últimos 7 dias: 250 ms — média de 1 de 7 dias com medição.",
+        "Tempo médio de resposta nos últimos 7 dias: 250 ms (média de 1 de 7 dias com medição).",
       ),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "7 dias" })).toHaveAttribute("aria-pressed", "true");

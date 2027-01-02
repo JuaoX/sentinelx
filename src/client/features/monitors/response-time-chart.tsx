@@ -125,7 +125,7 @@ export function ResponseTimeChart({
     : null;
   const unit = range === "24h" ? "blocos de 30 minutos" : "dias";
   const summary = hasData
-    ? `Tempo médio de resposta ${option.phrase}: ${formatResponseTime(averageMs)} — média de ${measured.length} de ${points.length} ${unit} com medição.`
+    ? `Tempo médio de resposta ${option.phrase}: ${formatResponseTime(averageMs)} (média de ${measured.length} de ${points.length} ${unit} com medição).`
     : `Sem medições de tempo de resposta ${option.phrase}.`;
 
   const chartData: ChartDatum[] = points.map((point) => ({
@@ -282,7 +282,7 @@ export function ResponseTimeChart({
               <div className="max-h-80 overflow-auto border">
                 <table className="w-full border-collapse text-left text-sm">
                   <caption className="sr-only">
-                    Tempo médio de resposta por período — {option.summary}
+                    Tempo médio de resposta por período: {option.summary}
                   </caption>
                   <thead className="bg-muted/60 sticky top-0">
                     <tr className="border-b">

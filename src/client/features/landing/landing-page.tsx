@@ -6,7 +6,6 @@ import {
   Check,
   ChevronDown,
   CircleAlert,
-  Clock3,
   Eye,
   Globe,
   History,
@@ -44,7 +43,7 @@ const FEATURES: Feature[] = [
     icon: Timer,
     title: "Verificação a cada 5 minutos",
     description:
-      "Cada site é testado a cada 5 minutos, com timeout de 10 segundos e até 3 redirecionamentos. No ar é só resposta final HTTP 200–299.",
+      "Cada site é testado a cada 5 minutos, com timeout de 10 segundos e até 3 redirecionamentos. No ar é só resposta final HTTP 200 a 299.",
     span: "lg:col-span-2",
     visual: "check",
   },
@@ -95,7 +94,7 @@ const STEPS = [
     number: "1",
     title: "Entre com GitHub",
     description:
-      "Um clique, sem formulário e sem senha. Usamos apenas seu perfil público para identificar sua conta — e descartamos o token na hora.",
+      "Um clique, sem formulário e sem senha. Usamos apenas seu perfil público para identificar sua conta e descartamos o token na hora.",
   },
   {
     number: "2",
@@ -120,7 +119,7 @@ const FAQ_ITEMS = [
   {
     question: "O que conta como “no ar”?",
     answer:
-      "Uma resposta HTTP final entre 200 e 299, recebida em até 10 segundos, seguindo no máximo 3 redirecionamentos. Qualquer outra resposta — 4xx, 5xx, timeout ou erro de rede — conta como falha.",
+      "Uma resposta HTTP final entre 200 e 299, recebida em até 10 segundos, seguindo no máximo 3 redirecionamentos. Qualquer outra resposta (4xx, 5xx, timeout ou erro de rede) conta como falha.",
   },
   {
     question: "Quando um incidente é aberto e fechado?",
@@ -139,7 +138,7 @@ const ROTATING_WORDS = ["antes.", "primeiro.", "na hora."] as const;
 const MOCK_MONITORS = [
   { name: "Site institucional", host: "www.exemplo.com.br", status: "No ar", detail: "182 ms" },
   { name: "Loja online", host: "loja.exemplo.com.br", status: "Fora do ar", detail: "HTTP 503" },
-  { name: "Blog", host: "blog.exemplo.com.br", status: "Pausado", detail: "—" },
+  { name: "Blog", host: "blog.exemplo.com.br", status: "Pausado", detail: "-" },
 ] as const;
 
 const MOCK_BARS = [
@@ -216,7 +215,7 @@ function HeroPreview() {
               <span className="bg-primary size-2" />
             </div>
             <span className="text-muted-foreground font-mono text-[0.625rem] tracking-[0.16em] uppercase">
-              Sentinela / painel — exemplo
+              Sentinela / painel: exemplo
             </span>
             <span className="bg-primary/15 text-primary border-primary/30 border px-1.5 py-0.5 font-mono text-[0.5625rem] font-bold tracking-widest uppercase">
               ao vivo
@@ -440,25 +439,24 @@ function Hero({
           animate="visible"
         >
           <motion.div variants={item}>
-            <p className="border-border bg-card/60 text-primary inline-flex items-center gap-2.5 border px-3.5 py-1.5 font-mono text-[0.6875rem] font-bold tracking-[0.16em] uppercase backdrop-blur-sm">
-              <span className="relative flex size-1.5" aria-hidden="true">
-                <span className="bg-primary absolute inline-flex size-full animate-ping opacity-60 motion-reduce:animate-none" />
-                <span className="bg-primary relative inline-flex size-1.5" />
-              </span>
-              Monitoramento gratuito · sem cartão
-            </p>
-          </motion.div>
-
-          <motion.div variants={item} className="mt-7">
             <h1 className="font-heading text-[clamp(2.7rem,8vw,5.9rem)] leading-[0.92] font-medium tracking-[-0.045em] text-balance">
               <span className="block">Seu site caiu?</span>
-              <span className="mt-1 block">
-                Você descobre{" "}
-                <span className="relative inline-grid min-w-[6.2ch] justify-items-start align-baseline">
+              <span className="mt-1 block">Você descobre</span>
+              <span className="block">
+                <span className="relative inline-grid justify-items-center align-baseline">
+                  {ROTATING_WORDS.map((word) => (
+                    <span
+                      key={word}
+                      aria-hidden="true"
+                      className="invisible col-start-1 row-start-1 whitespace-nowrap"
+                    >
+                      {word}
+                    </span>
+                  ))}
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.span
                       key={reduceMotion ? ROTATING_WORDS[0] : ROTATING_WORDS[wordIndex]}
-                      className="text-primary inline-block"
+                      className="text-primary col-start-1 row-start-1 inline-block whitespace-nowrap"
                       initial={
                         reduceMotion ? false : { opacity: 0, y: "0.35em", filter: "blur(4px)" }
                       }
@@ -481,7 +479,7 @@ function Hero({
             className="text-muted-foreground mt-7 max-w-2xl font-mono text-sm leading-relaxed text-pretty sm:text-base"
           >
             O SentinelX verifica seus sites a cada 5 minutos, registra cada queda e avisa no
-            Discord. Simples assim — sem cartão de crédito e sem instalar nada.
+            Discord. Simples assim: sem cartão de crédito e sem instalar nada.
           </motion.p>
 
           <motion.div
@@ -540,7 +538,7 @@ function Hero({
 
 function StatsSection() {
   return (
-    <section className="relative border-y py-20 md:py-28">
+    <section id="telemetria" className="relative scroll-mt-24 border-y py-20 md:py-28">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
         <div className="bg-border absolute top-0 bottom-0 left-8 hidden w-px lg:block" />
         <div className="bg-border absolute top-0 right-8 bottom-0 hidden w-px lg:block" />
@@ -554,7 +552,7 @@ function StatsSection() {
           </h2>
           <p className="text-muted-foreground mt-5 max-w-2xl font-mono text-sm leading-relaxed text-pretty">
             Sem painéis complicados nem dezenas de abas. Só o essencial, bem feito, para você
-            descobrir uma queda em minutos — e não pelo cliente.
+            descobrir uma queda em minutos, e não pelo cliente.
           </p>
         </Reveal>
 
@@ -603,7 +601,7 @@ function FeatureVisual({ kind }: { kind: Feature["visual"] }) {
       <div className="mt-7 border-t pt-5">
         <div className="flex items-center justify-between gap-3 font-mono text-[0.625rem] tracking-wider text-muted-foreground uppercase">
           <span>Linha do tempo · 30 min</span>
-          <span className="text-primary">HTTP 200–299</span>
+          <span className="text-primary">HTTP 200 a 299</span>
         </div>
         <div className="mt-3 flex h-12 items-end gap-1" aria-hidden="true">
           {[44, 52, 48, 60, 55, 62, 58, 54, 46, 52, 66, 59, 50, 57, 64, 61, 55, 49, 53, 58].map(
@@ -694,7 +692,7 @@ function FeatureVisual({ kind }: { kind: Feature["visual"] }) {
           </span>
         </div>
         <p className="text-muted-foreground mt-3 font-mono text-[0.625rem] tracking-wider uppercase">
-          Só nome, hostname e status — nunca seus dados
+          Só nome, hostname e status, nunca seus dados
         </p>
       </div>
     );
@@ -839,8 +837,8 @@ function HowItWorksSection() {
               </h3>
               <p className="text-muted-foreground text-sm leading-relaxed">
                 <strong className="text-foreground font-semibold">No ar</strong> é uma resposta
-                final HTTP 200–299 em até 10 segundos, com no máximo 3 redirecionamentos. Um monitor
-                pausado aparece como{" "}
+                final HTTP 200 a 299 em até 10 segundos, com no máximo 3 redirecionamentos. Um
+                monitor pausado aparece como{" "}
                 <strong className="text-foreground font-semibold">Pausado</strong> e o tempo de
                 pausa não conta na disponibilidade. Ao retomar, um incidente aberto só fecha depois
                 de uma verificação bem-sucedida.
@@ -914,7 +912,7 @@ function DemoSection() {
                 <CornerAccents />
                 <div className="border-border flex items-center justify-between border-b px-3 py-2">
                   <span className="text-muted-foreground font-mono text-[0.625rem] tracking-[0.16em] uppercase">
-                    /demo — somente leitura
+                    /demo: somente leitura
                   </span>
                   <span className="bg-primary/15 text-primary border-primary/30 border px-1.5 py-0.5 font-mono text-[0.5625rem] font-bold tracking-widest uppercase">
                     exemplo
@@ -1039,11 +1037,7 @@ function FinalCta({ user }: { user: { login: string } | null }) {
               className="pointer-events-none absolute -right-6 -bottom-36 size-96 rounded-full border border-dashed border-current opacity-20"
             />
             <div className="relative mx-auto max-w-3xl text-center">
-              <span className="border-primary-foreground/30 bg-primary-foreground/10 inline-flex items-center gap-2 border px-3 py-1.5 font-mono text-[0.6875rem] font-bold tracking-[0.14em] uppercase">
-                <Clock3 className="size-3.5" aria-hidden="true" />
-                Leva menos de um minuto
-              </span>
-              <h2 className="font-heading mt-6 text-4xl leading-[0.98] font-medium tracking-[-0.04em] text-balance sm:text-5xl lg:text-6xl">
+              <h2 className="font-heading text-4xl leading-[0.98] font-medium tracking-[-0.04em] text-balance sm:text-5xl lg:text-6xl">
                 Durma tranquilo.
                 <br />O SentinelX fica de olho.
               </h2>
@@ -1107,7 +1101,7 @@ export function LandingPage() {
           variant: "destructive" as const,
           title: "Não foi possível entrar com o GitHub",
           description:
-            "A autorização foi cancelada ou expirou. Tente novamente — se persistir, verifique a configuração do aplicativo GitHub.",
+            "A autorização foi cancelada ou expirou. Tente novamente. Se persistir, verifique a configuração do aplicativo GitHub.",
         }
       : errorParam === "sessao"
         ? {
@@ -1126,9 +1120,9 @@ export function LandingPage() {
   return (
     <PublicLayout variant="auth">
       <Hero user={user} loginAlert={loginAlert} onDismissAlert={dismissAlert} />
-      <StatsSection />
-      <FeaturesSection />
       <HowItWorksSection />
+      <FeaturesSection />
+      <StatsSection />
       <DemoSection />
       <FaqSection />
       <FinalCta user={user} />

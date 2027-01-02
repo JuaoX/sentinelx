@@ -27,13 +27,10 @@ export function CornerAccents({
   );
 }
 
-/** Rótulo mono em maiúsculas com o prefixo `//` do template de referência. */
+/** Rótulo mono em maiúsculas das seções. */
 export function SectionLabel({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <span className={cn("label-mono text-primary inline-flex items-center gap-2.5", className)}>
-      <span aria-hidden="true" className="opacity-60">
-        {"//"}
-      </span>
+    <span className={cn("label-mono text-primary inline-flex items-center", className)}>
       {children}
     </span>
   );

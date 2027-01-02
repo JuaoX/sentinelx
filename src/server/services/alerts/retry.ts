@@ -37,7 +37,7 @@ export function parseRetryAfterMs(header: string | null, now: number): number | 
 
 /**
  * Backoff após uma tentativa falha: 1, 5, 15 e 60 min. Depois da 5ª tentativa
- * não há próxima espera — a notificação vira `failed`.
+ * não há próxima espera: a notificação vira `failed`.
  */
 export function alertBackoffMs(attemptsAfterFailure: number): number | null {
   if (attemptsAfterFailure <= 0 || attemptsAfterFailure >= ALERT_MAX_ATTEMPTS) {

@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
 
-export type ThemePreference = "light" | "dark" | "system";
-export type ResolvedTheme = "light" | "dark";
+export type ThemePreference = "light" | "dark";
+export type ResolvedTheme = ThemePreference;
 
 /** Mesma chave usada por `public/theme-init.js` (aplicado antes da primeira pintura). */
 export const THEME_STORAGE_KEY = "sentinelx-theme";
@@ -9,7 +9,6 @@ export const THEME_STORAGE_KEY = "sentinelx-theme";
 export const THEME_LABELS: Record<ThemePreference, string> = {
   light: "Claro",
   dark: "Escuro",
-  system: "Sistema",
 };
 
 export interface ThemeContextValue {
@@ -21,7 +20,7 @@ export interface ThemeContextValue {
 export const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function isThemePreference(value: unknown): value is ThemePreference {
-  return value === "light" || value === "dark" || value === "system";
+  return value === "light" || value === "dark";
 }
 
 export function useTheme(): ThemeContextValue {

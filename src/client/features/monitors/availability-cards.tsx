@@ -12,7 +12,7 @@ const PERIODS = [
 
 /**
  * Disponibilidade em 24 h (janela rolante sobre verificações) e 7 d/30 d (resumos
- * diários UTC). Sem verificações no período o valor é "—", nunca 100% artificial.
+ * diários UTC). Sem verificações no período o valor é "-", nunca 100% artificial.
  */
 export function AvailabilityCards({ availability }: { availability: MonitorAvailabilityDto }) {
   return (

@@ -4,7 +4,7 @@ import { Link, NavLink, useLocation } from "react-router";
 
 import { GithubIcon } from "@/client/components/icons/github-icon";
 import { Logo } from "@/client/components/logo";
-import { ThemeMenu } from "@/client/components/theme-menu";
+import { ThemeToggle } from "@/client/components/theme-toggle";
 import { Button } from "@/client/components/ui/button";
 import { useMe } from "@/client/features/auth/queries";
 import { cn } from "@/client/lib/utils";
@@ -21,6 +21,7 @@ export interface PublicLayoutProps {
 const NAV_ITEMS = [
   { label: "Como funciona", to: "/#como-funciona" },
   { label: "Recursos", to: "/#recursos" },
+  { label: "Telemetria", to: "/#telemetria" },
   { label: "Demonstração", to: "/demo" },
 ] as const;
 
@@ -73,7 +74,7 @@ function PublicHeader({ variant }: { variant: "auth" | "static" }) {
       <div className="shell flex h-16 items-center justify-between gap-3">
         <Logo />
 
-        <nav aria-label="Navegação principal" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Navegação principal" className="hidden items-center gap-0.5 lg:flex">
           {NAV_ITEMS.map((item) => (
             <NavLink
               key={item.to}
@@ -93,12 +94,12 @@ function PublicHeader({ variant }: { variant: "auth" | "static" }) {
         </nav>
 
         <div className="flex items-center gap-1.5">
-          <ThemeMenu />
+          <ThemeToggle />
           {variant === "auth" ? <AuthHeaderAction /> : <LoginLink />}
           <Button
             variant="ghost"
             size="icon"
-            className="md:hidden"
+            className="lg:hidden"
             aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
             aria-expanded={menuOpen}
             aria-controls="public-mobile-menu"
@@ -114,7 +115,7 @@ function PublicHeader({ variant }: { variant: "auth" | "static" }) {
       {menuOpen ? (
         <div
           id="public-mobile-menu"
-          className="border-border bg-background/95 border-t backdrop-blur-xl md:hidden"
+          className="border-border bg-background/95 border-t backdrop-blur-xl lg:hidden"
         >
           <nav aria-label="Navegação móvel" className="shell flex flex-col py-3">
             {NAV_ITEMS.map((item, index) => (
@@ -197,20 +198,18 @@ function PublicFooter() {
           </Button>
         </div>
 
-        <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7 lg:pl-8">
+        <div className="grid grid-cols-2 gap-8 lg:col-span-7 lg:pl-8">
           <nav aria-label="Links do produto">
-            <h2 className="label-mono text-primary mb-4 flex items-center gap-2">
-              <span aria-hidden="true" className="opacity-60">
-                {"//"}
-              </span>
-              Produto
-            </h2>
+            <h2 className="label-mono text-primary mb-4">Produto</h2>
             <ul className="space-y-3">
+              <li>
+                <FooterLink to="/#como-funciona">Como funciona</FooterLink>
+              </li>
               <li>
                 <FooterLink to="/#recursos">Recursos</FooterLink>
               </li>
               <li>
-                <FooterLink to="/#como-funciona">Como funciona</FooterLink>
+                <FooterLink to="/#telemetria">Telemetria</FooterLink>
               </li>
               <li>
                 <FooterLink to="/demo">Demonstração</FooterLink>
@@ -222,12 +221,7 @@ function PublicFooter() {
           </nav>
 
           <nav aria-label="Links da conta">
-            <h2 className="label-mono text-primary mb-4 flex items-center gap-2">
-              <span aria-hidden="true" className="opacity-60">
-                {"//"}
-              </span>
-              Conta
-            </h2>
+            <h2 className="label-mono text-primary mb-4">Conta</h2>
             <ul className="space-y-3">
               <li>
                 <FooterLink to="/app">Abrir painel</FooterLink>
@@ -253,22 +247,6 @@ function PublicFooter() {
               </li>
             </ul>
           </nav>
-
-          <div className="col-span-2 sm:col-span-1">
-            <h2 className="label-mono text-primary mb-4 flex items-center gap-2">
-              <span aria-hidden="true" className="opacity-60">
-                {"//"}
-              </span>
-              Status
-            </h2>
-            <p className="text-muted-foreground text-sm leading-relaxed">
-              Um único Worker, D1 e cron a cada minuto. Feito para caber no plano gratuito da
-              Cloudflare.
-            </p>
-            <p className="text-muted-foreground mt-3 font-mono text-[0.6875rem] tracking-wider uppercase">
-              Cloudflare Workers · D1 · React
-            </p>
-          </div>
         </div>
       </div>
 
@@ -297,15 +275,6 @@ function PublicFooter() {
             </span>
           </div>
         </div>
-      </div>
-
-      <div className="shell flex flex-col gap-2 py-6 text-xs sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-muted-foreground">
-          © 2026 SentinelX. Projeto de portfólio, sem fins comerciais.
-        </p>
-        <p className="text-muted-foreground font-mono text-[0.6875rem] tracking-wider uppercase">
-          Sem cartão · Sem instalar nada
-        </p>
       </div>
     </footer>
   );

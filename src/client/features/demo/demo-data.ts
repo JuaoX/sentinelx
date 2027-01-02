@@ -189,7 +189,7 @@ export const DEMO_MONITORS: DemoMonitor[] = [
         whenLabel: "aberto há 18 min",
         durationLabel: "18 min",
         detail:
-          "Resposta HTTP 503 Service Unavailable em duas verificações consecutivas. O incidente fecha na primeira resposta 200–299.",
+          "Resposta HTTP 503 Service Unavailable em duas verificações consecutivas. O incidente fecha na primeira resposta 200 a 299.",
       },
       {
         id: "demo-inst-3",

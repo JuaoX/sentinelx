@@ -184,7 +184,7 @@ export function DemoPage() {
 
           <Alert variant="info" className="mt-7">
             <Info aria-hidden="true" />
-            <AlertTitle>Dados de exemplo — somente leitura</AlertTitle>
+            <AlertTitle>Dados de exemplo (somente leitura)</AlertTitle>
             <AlertDescription>
               Esta página é uma demonstração com dados fictícios, congelados em{" "}
               {DEMO_REFERENCE_LABEL}. Nada aqui é criado, alterado ou enviado aos nossos servidores,

@@ -2,7 +2,7 @@ import { Link } from "react-router";
 
 import { cn } from "@/client/lib/utils";
 
-const LOGO_WIDTH = 800;
+const LOGO_WIDTH = 814;
 const LOGO_HEIGHT = 144;
 
 /**
@@ -13,7 +13,7 @@ export function Logo({ className, to = "/" }: { className?: string; to?: string 
   return (
     <Link
       to={to}
-      aria-label="SentinelX — página inicial"
+      aria-label="SentinelX: página inicial"
       className={cn(
         "inline-flex shrink-0 items-center rounded-none focus-visible:outline-2 focus-visible:outline-offset-4",
         className,

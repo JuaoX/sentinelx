@@ -100,4 +100,30 @@ describe("LandingPage", () => {
     });
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
+
+  it("alinha a ordem das seções com o menu principal", async () => {
+    mockApi({ "GET /api/auth/me": () => jsonResponse({ user: null }) });
+    renderApp(["/"]);
+
+    const nav = within(screen.getByRole("banner")).getByRole("navigation", {
+      name: "Navegação principal",
+    });
+    expect(
+      within(nav)
+        .getAllByRole("link")
+        .map((link) => link.textContent?.trim()),
+    ).toEqual(["Como funciona", "Recursos", "Telemetria", "Demonstração"]);
+
+    const howItWorks = document.getElementById("como-funciona");
+    const features = document.getElementById("recursos");
+    const telemetry = document.getElementById("telemetria");
+    expect(howItWorks).not.toBeNull();
+    expect(features).not.toBeNull();
+    expect(telemetry).not.toBeNull();
+    if (!howItWorks || !features || !telemetry) {
+      return;
+    }
+    expect(howItWorks.compareDocumentPosition(features)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(features.compareDocumentPosition(telemetry)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
 });

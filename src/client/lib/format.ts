@@ -53,16 +53,16 @@ export function formatHost(url: string): string {
 
 /** Data e hora absolutas em pt-BR (usadas em `<time>` e detalhes de incidentes). */
 export function formatDateTime(timestamp: number | null): string {
-  return timestamp === null ? "—" : dateTimeFormatter.format(timestamp);
+  return timestamp === null ? "-" : dateTimeFormatter.format(timestamp);
 }
 
-/** Percentual de disponibilidade (0–1); `null` vira "—" — nunca um 100% artificial. */
+/** Percentual de disponibilidade (0 a 1); `null` vira "-" e nunca vira um 100% artificial. */
 export function formatRatio(ratio: number | null): string {
-  return ratio === null ? "—" : percentFormatter.format(ratio);
+  return ratio === null ? "-" : percentFormatter.format(ratio);
 }
 
 export function formatResponseTime(responseTimeMs: number | null): string {
-  return responseTimeMs === null ? "—" : `${responseTimeMs.toLocaleString("pt-BR")} ms`;
+  return responseTimeMs === null ? "-" : `${responseTimeMs.toLocaleString("pt-BR")} ms`;
 }
 
 /** Duração legível de um incidente (aberto usa o horário atual como fim). */

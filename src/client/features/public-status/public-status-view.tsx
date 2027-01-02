@@ -58,7 +58,7 @@ export function PublicStatusView({
       {demo ? (
         <Alert variant="info">
           <Info aria-hidden="true" />
-          <AlertTitle>Dados de exemplo — somente leitura</AlertTitle>
+          <AlertTitle>Dados de exemplo (somente leitura)</AlertTitle>
           <AlertDescription>
             Esta página pública é uma demonstração com dados fictícios, congelados em{" "}
             {demo.referenceLabel}. Nada aqui é criado, alterado ou enviado aos nossos servidores.

@@ -34,7 +34,7 @@ describe("DemoPage", () => {
       screen.getByRole("heading", { level: 1, name: "Painel de exemplo" }),
     ).toBeInTheDocument();
 
-    const notice = screen.getByText("Dados de exemplo — somente leitura").closest('[role="alert"]');
+    const notice = screen.getByText("Dados de exemplo (somente leitura)").closest('[role="alert"]');
     expect(notice).toHaveTextContent("dados fictícios");
     expect(notice).toHaveTextContent(
       "congelados em 30 de dezembro de 2026, 11h32 (horário de Brasília)",
@@ -123,7 +123,7 @@ describe("DemoMonitorDetailPage (/demo/monitors/:demoId)", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: "Loja online" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Dados de exemplo — somente leitura")).toBeInTheDocument();
+    expect(screen.getByText("Dados de exemplo (somente leitura)")).toBeInTheDocument();
     expect(screen.getByText("Fora do ar", { selector: "span[data-status='down']" })).toBeVisible();
     expect(screen.getByText("Incidente aberto há 18 min")).toBeInTheDocument();
     expect(screen.getByText("96,4%")).toBeInTheDocument();

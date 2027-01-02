@@ -52,7 +52,7 @@ test("demonstração é estática, somente leitura e não chama a API", async ({
   await page.goto("/demo");
 
   await expect(page.getByRole("heading", { level: 1, name: "Painel de exemplo" })).toBeVisible();
-  await expect(page.getByText("Dados de exemplo — somente leitura")).toBeVisible();
+  await expect(page.getByText("Dados de exemplo (somente leitura)")).toBeVisible();
   await expect(page.getByRole("article")).toHaveCount(3);
   await expect(page.getByRole("heading", { level: 2, name: "Site institucional" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Loja online" })).toBeVisible();
@@ -78,7 +78,7 @@ test("página pública de exemplo é estática, interativa e não chama a API", 
   await page.goto("/status/demo-loja-online");
 
   await expect(page.getByRole("heading", { level: 1, name: "Loja online" })).toBeVisible();
-  await expect(page.getByText("Dados de exemplo — somente leitura")).toBeVisible();
+  await expect(page.getByText("Dados de exemplo (somente leitura)")).toBeVisible();
   await expect(page.locator("span[data-status='down']")).toContainText("Fora do ar");
   await expect(page.getByText("Incidente aberto há 18 min")).toBeVisible();
   await expect(page.getByText("96,4%")).toBeVisible();
@@ -108,7 +108,7 @@ test("detalhe de exemplo é somente leitura e aponta para a página pública de 
   await page.goto("/demo/monitors/loja-online");
 
   await expect(page.getByRole("heading", { level: 1, name: "Loja online" })).toBeVisible();
-  await expect(page.getByText("Dados de exemplo — somente leitura")).toBeVisible();
+  await expect(page.getByText("Dados de exemplo (somente leitura)")).toBeVisible();
   await expect(page.getByText("Incidente aberto há 18 min")).toBeVisible();
   await expect(page.locator("span[data-status='down']")).toContainText("Fora do ar");
   await expect(page.locator("form")).toHaveCount(0);
@@ -180,15 +180,38 @@ test("rotas de monitores também são protegidas sem sessão", async ({ page }) 
   await expect(page.getByRole("heading", { level: 1, name: "Cadastrar monitor" })).toHaveCount(0);
 });
 
-test("tema escuro pode ser escolhido pelo menu e persiste ao recarregar", async ({ page }) => {
+test("tema alterna entre claro e escuro e persiste ao recarregar", async ({ page }) => {
   await page.goto("/demo");
 
-  const trigger = page.getByRole("button", { name: /Alterar tema/ });
-  await trigger.click();
-  await page.getByRole("menuitemradio", { name: "Escuro" }).click();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await page.getByRole("button", { name: "Alternar para tema claro" }).click();
 
-  await expect(page.locator("html")).toHaveClass(/dark/);
+  await expect(page.locator("html")).not.toHaveClass(/dark/);
   await page.reload();
+  await expect(page.locator("html")).not.toHaveClass(/dark/);
+
+  await page.getByRole("button", { name: "Alternar para tema escuro" }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);
-  await expect(page.getByRole("button", { name: "Alterar tema (atual: Escuro)" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Alternar para tema claro" })).toBeVisible();
+});
+
+test("alternar o tema não desloca o menu principal", async ({ page }) => {
+  test.skip(test.info().project.name === "mobile-360", "menu horizontal aparece no desktop");
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  await expect(
+    page.getByRole("banner").getByRole("link", { name: "Entrar com GitHub" }),
+  ).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+
+  const nav = page.getByRole("navigation", { name: "Navegação principal" });
+  const before = await nav.boundingBox();
+  await page.getByRole("button", { name: "Alternar para tema claro" }).click();
+  await expect(page.locator("html")).not.toHaveClass(/dark/);
+  const after = await nav.boundingBox();
+
+  expect(after).toEqual(before);
+  expect(
+    await page.evaluate(() => getComputedStyle(document.documentElement).scrollbarGutter),
+  ).toBe("stable");
 });

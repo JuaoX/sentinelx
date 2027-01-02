@@ -318,7 +318,7 @@ export function MonitorDetailPage() {
                 {monitor.isPaused ? (
                   "Pausado"
                 ) : monitor.nextCheckAt === null ? (
-                  "—"
+                  "-"
                 ) : (
                   <time dateTime={timeIso(monitor.nextCheckAt)}>
                     {formatDateTime(monitor.nextCheckAt)}
@@ -332,7 +332,7 @@ export function MonitorDetailPage() {
                 Código HTTP
               </dt>
               <dd className="mt-1.5 font-mono text-sm font-medium">
-                {monitor.lastHttpStatus === null ? "—" : `HTTP ${monitor.lastHttpStatus}`}
+                {monitor.lastHttpStatus === null ? "-" : `HTTP ${monitor.lastHttpStatus}`}
               </dd>
             </div>
 
@@ -358,7 +358,7 @@ export function MonitorDetailPage() {
               <dt className="text-muted-foreground font-mono text-[0.625rem] tracking-wider uppercase">
                 Último erro
               </dt>
-              <dd className="mt-1.5 text-sm font-medium">{checkErrorLabel ?? "—"}</dd>
+              <dd className="mt-1.5 text-sm font-medium">{checkErrorLabel ?? "-"}</dd>
             </div>
 
             <div>
@@ -399,7 +399,7 @@ export function MonitorDetailPage() {
           </div>
           <p className="text-muted-foreground mt-5 text-sm leading-relaxed">
             Compartilhe o status deste site publicamente. A página mostra apenas nome, domínio,
-            status, disponibilidade e incidentes — nunca dados da sua conta, a URL completa ou o
+            status, disponibilidade e incidentes, nunca dados da sua conta, a URL completa nem o
             webhook.
           </p>
 

@@ -43,7 +43,7 @@ export interface CountUpProps {
 
 /**
  * Número que conta de 0 até o valor final quando entra na tela. O valor final
- * já está no DOM antes da animação — leitores de tela e testes nunca veem zero.
+ * já está no DOM antes da animação; leitores de tela e testes nunca veem zero.
  */
 export function CountUp({ to, prefix = "", suffix = "", className, decimals = 0 }: CountUpProps) {
   const ref = useRef<HTMLSpanElement>(null);

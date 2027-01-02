@@ -3,14 +3,12 @@ import { Link, Outlet, useNavigate, useOutletContext } from "react-router";
 import { toast } from "sonner";
 
 import { Logo } from "@/client/components/logo";
-import { ThemeMenu } from "@/client/components/theme-menu";
-import { ThemeRadioItems } from "@/client/components/theme-radio-items";
+import { ThemeToggle } from "@/client/components/theme-toggle";
 import { Button } from "@/client/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/client/components/ui/dropdown-menu";
@@ -39,7 +37,7 @@ function UserMenu({ user }: { user: ProtectedOutletContext["user"] }) {
   }
 
   return (
-    <DropdownMenu>
+    <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
@@ -64,9 +62,6 @@ function UserMenu({ user }: { user: ProtectedOutletContext["user"] }) {
           </div>
         </div>
         <DropdownMenuSeparator />
-        <DropdownMenuLabel className="px-3 pt-1 pb-1.5">Tema</DropdownMenuLabel>
-        <ThemeRadioItems />
-        <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive" disabled={logout.isPending} onSelect={handleLogout}>
           {logout.isPending ? (
             <LoaderCircle className="animate-spin" aria-hidden="true" />
@@ -80,7 +75,7 @@ function UserMenu({ user }: { user: ProtectedOutletContext["user"] }) {
   );
 }
 
-/** Estrutura autenticada do painel: cabeçalho, menu do usuário com tema/sair e conteúdo. */
+/** Estrutura autenticada do painel: cabeçalho, menu do usuário e conteúdo. */
 export function AppShell() {
   const { user } = useOutletContext<ProtectedOutletContext>();
 
@@ -108,7 +103,7 @@ export function AppShell() {
           </div>
 
           <div className="flex items-center gap-1.5">
-            <ThemeMenu />
+            <ThemeToggle />
             <UserMenu user={user} />
           </div>
         </div>

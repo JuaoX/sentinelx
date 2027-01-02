@@ -107,19 +107,6 @@ export function mockCsrfCookie(token = "csrf-token-teste") {
     .mockReturnValue(`outro=1; ${CSRF_COOKIE_NAME}=${encodeURIComponent(token)}`);
 }
 
-export function setPrefersDark(prefersDark: boolean) {
-  window.matchMedia = (query: string): MediaQueryList => ({
-    matches: prefersDark && query.includes("prefers-color-scheme: dark"),
-    media: query,
-    onchange: null,
-    addListener: () => {},
-    removeListener: () => {},
-    addEventListener: () => {},
-    removeEventListener: () => {},
-    dispatchEvent: () => false,
-  });
-}
-
 export function findRequest(fetchMock: FetchMock, method: string, path: string) {
   const call = fetchMock.mock.calls.find(([input, init]) => {
     const request = new Request(new URL(String(input), "http://localhost"), init);

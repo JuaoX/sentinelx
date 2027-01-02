@@ -107,7 +107,7 @@ describe("PublicStatusPage (/status/:slug)", () => {
     const figure = screen.getByRole("figure");
     expect(
       within(figure).getByText(
-        "Tempo médio de resposta nas últimas 24 h: 182 ms — média de 1 de 2 blocos de 30 minutos com medição.",
+        "Tempo médio de resposta nas últimas 24 h: 182 ms (média de 1 de 2 blocos de 30 minutos com medição).",
       ),
     ).toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
@@ -151,7 +151,7 @@ describe("PublicStatusPage (/status/:slug)", () => {
     expect(weekButton).toHaveAttribute("aria-pressed", "true");
     expect(
       await screen.findByText(
-        "Tempo médio de resposta nos últimos 7 dias: 250 ms — média de 1 de 7 dias com medição.",
+        "Tempo médio de resposta nos últimos 7 dias: 250 ms (média de 1 de 7 dias com medição).",
       ),
     ).toBeInTheDocument();
     await waitFor(() => {
@@ -238,7 +238,7 @@ describe("PublicStatusPage (/status/:slug)", () => {
       screen.getByText("Aguardando", { selector: "span[data-status='unknown']" }),
     ).toBeVisible();
     expect(screen.getByText("aguardando a primeira verificação")).toBeInTheDocument();
-    expect(screen.getAllByText("—")).toHaveLength(3);
+    expect(screen.getAllByText("-")).toHaveLength(3);
     expect(screen.getAllByText("Sem verificações no período.")).toHaveLength(3);
     expect(screen.getByText("Sem dados para exibir neste período.")).toBeInTheDocument();
     expect(screen.getByText("Nenhum incidente registrado.")).toBeInTheDocument();
@@ -297,7 +297,7 @@ describe("DemoPublicStatusPage (/status/demo-*)", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: "Loja online" }),
     ).toBeInTheDocument();
-    const notice = screen.getByText("Dados de exemplo — somente leitura").closest('[role="alert"]');
+    const notice = screen.getByText("Dados de exemplo (somente leitura)").closest('[role="alert"]');
     expect(notice).toHaveTextContent("congelados em 30 de dezembro de 2026, 11h32");
     expect(screen.getByText("Exemplo")).toBeInTheDocument();
     expect(screen.getByText("loja.exemplo.com.br")).toBeInTheDocument();

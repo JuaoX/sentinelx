@@ -1,4 +1,4 @@
-/** Limites de produto — também aplicados por triggers no D1. */
+/** Limites de produto, também aplicados por triggers no D1. */
 export const MAX_MONITORS_PER_USER = 5;
 export const MAX_ACTIVE_MONITORS_GLOBAL = 30;
 

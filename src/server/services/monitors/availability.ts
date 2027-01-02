@@ -26,7 +26,7 @@ export function bucket24hStart(timestamp: number): number {
   return Math.floor(timestamp / HALF_HOUR_MS) * HALF_HOUR_MS;
 }
 
-/** Sem verificações na janela o resultado é `null` — nunca um 100% artificial. */
+/** Sem verificações na janela o resultado é `null`, nunca um 100% artificial. */
 export function availabilityRatio(upChecks: number, totalChecks: number): number | null {
   if (totalChecks <= 0) {
     return null;
